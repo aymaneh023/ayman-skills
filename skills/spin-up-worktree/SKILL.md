@@ -57,12 +57,12 @@ When `factory-create` calls this skill, do the steps in place. That session has 
 ## Inputs
 
 - `branch`: lowercase kebab-case, no slashes. Required.
-- `label`: the space name, `<LINEAR-ID> <Short Title>`, e.g. `CPE-1619 Bulk Company Export`. Not given: take the Linear id from the branch or request, fetch the issue (`mcp__linear__get_issue`), and shorten its title to 2–3 words. No ticket: a 2–3 word summary of the task.
+- `label`: the space name, `<LINEAR-ID> <Short Title>`, e.g. `CPE-1619 Bulk Company Export`. Not given: take the Linear id from the branch or request, fetch the issue (Linear `get_issue`), and shorten its title to 2–3 words. No ticket: a 2–3 word summary of the task.
 - `base_ref`: the branch to start from, e.g. `main`. Only needed when the branch does not exist yet.
 - `starting_prompt`: the exact text for the new session. The caller writes it.
 - `install_deps`: default yes.
 - `model`: `haiku`, `sonnet` or `opus`. Not given:
-  - A Linear ticket is involved: read the `Level:` in its brief (the `triage` comment, `mcp__linear__list_comments`) and map it with [tools.md](../define-work/references/tools.md): `light` → `haiku`, `standard` → `sonnet`, `heavy` → `opus`.
+  - A Linear ticket is involved: read the `Level:` in its brief (the `triage` comment, Linear `list_comments`) and map it with [tools.md](../define-work/references/tools.md): `light` → `haiku`, `standard` → `sonnet`, `heavy` → `opus`.
   - No ticket, or no Level: `sonnet`.
 
   Never leave it empty. An empty model takes the default from `settings.json`, which is `opus`.
@@ -71,12 +71,12 @@ When `factory-create` calls this skill, do the steps in place. That session has 
 
 When the user spins up a Linear ticket directly (`/spin-up-worktree VAS-53` or a ticket URL), do this first. Skip it when `factory-create` calls you: `factory-start` moves the tickets itself.
 
-1. Fetch it: `mcp__linear__get_issue`, then `mcp__linear__list_comments`. The brief is in the description or in the `triage` comment.
+1. Fetch it: Linear `get_issue`, then Linear `list_comments`. The brief is in the description or in the `triage` comment.
 2. Check it is ready: the `ready-for-agent` label (name from `docs/agents/triage-labels.md`), or a `**Label:** ready-for-agent` line in the description. Not ready: tell the user and ask before you go on.
 3. Take from the brief: `Level` (for `model`), `Tool`. A Tool other than empty or `claude`: tell the user and stop.
 4. Branch: `<identifier>-<title in kebab-case>`, lowercase, max ~60 characters, without a `01 - ` number. Never Linear's `gitBranchName` (the slash breaks the path). Label: `<ID> <2–3 word title>`.
 5. Starting prompt, unless the caller gave one: build the ticket with the `tdd` skill against the brief's test seams; commit on the branch with messages that start with `<ID>:`; done when the Done check passes; do not run "For the user" steps, list them; do not push or open a PR without asking. Add the full ticket description and brief.
-6. Move the ticket to `In Progress` (`mcp__linear__save_issue`, `state: "In Progress"`). Do this only after step 6 of *Steps* confirms the prompt landed. A failed spin-up leaves the ticket as it was.
+6. Move the ticket to `In Progress` (Linear `save_issue`, `state: "In Progress"`). Do this only after step 6 of *Steps* confirms the prompt landed. A failed spin-up leaves the ticket as it was.
 
 ## Output
 

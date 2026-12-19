@@ -24,7 +24,7 @@ Read the triage label names from the repo's `docs/agents/` (written by `/setup-m
 
 A project gets parallel branches. A parent ticket gets **one branch and one worktree**. Its sub-tickets are built on that branch, one after another.
 
-- The work is the sub-tickets (`mcp__linear__list_issues` with `parentId`). The parent holds the spec. It is never built and needs no label.
+- The work is the sub-tickets (Linear `list_issues` with `parentId`). The parent holds the spec. It is never built and needs no label.
 - A ticket without sub-tickets is not a factory. Stop and say so. For one ticket, use `/spin-up-worktree` with a prompt to build it.
 - Branch: `<identifier>-<title in kebab-case>`, lowercase, e.g. `cpe-1613-topics-selection`. The id links the PR in Linear. Never use Linear's `gitBranchName` (`<user>/cpe-…`): the slash breaks the worktree path.
 - Base: `main`, unless the ticket says another base branch.
@@ -33,11 +33,11 @@ A project gets parallel branches. A parent ticket gets **one branch and one work
 
 ### 1. Find the project or ticket
 
-Project mode: `mcp__linear__get_project` for name, id and URL. Slug: the name in kebab-case, max ~60 characters.
+Project mode: Linear `get_project` for name, id and URL. Slug: the name in kebab-case, max ~60 characters.
 
-The URL gives no project (a pasted link often loses its last character): search by name with `mcp__linear__list_projects`, `query` = the start of the URL slug (`p5-content-pipeline-4719b…` → `P5`). One match whose URL starts with the pasted one: use it, and tell the user the link was cut short. Several or none: ask.
+The URL gives no project (a pasted link often loses its last character): search by name with Linear `list_projects`, `query` = the start of the URL slug (`p5-content-pipeline-4719b…` → `P5`). One match whose URL starts with the pasted one: use it, and tell the user the link was cut short. Several or none: ask.
 
-Ticket mode: `mcp__linear__get_issue` for id, title, URL and description. Slug: `<identifier>-<title in kebab-case>`, lowercase, max ~60 characters. Note a base branch if the description names one.
+Ticket mode: Linear `get_issue` for id, title, URL and description. Slug: `<identifier>-<title in kebab-case>`, lowercase, max ~60 characters. Note a base branch if the description names one.
 
 ### 2. Check every ticket is ready
 
