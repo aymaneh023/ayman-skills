@@ -22,4 +22,4 @@ If the tool has none, ask in the chat.
 
 ## Linear
 
-All three use the Linear MCP server. Tool names differ per host (Claude Code: `mcp__linear__save_issue`). Use whatever Linear tools the host shows.
+All three use the Linear MCP server. Tool names differ per host. Use whatever Linear tools the host shows, such as `save_issue` and `get_issue`.
