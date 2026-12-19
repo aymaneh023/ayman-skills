@@ -19,7 +19,7 @@ Run this in a main session (the pane `factory-create` made). Not in a subagent: 
 ## Before you start
 
 - Read the triage label names from the repo's `docs/agents/`. Below, `ready-for-agent` means the repo's name for that label. A ticket counts as ready when it has the label, or when its description has a `**Label:** ready-for-agent` line.
-- The brief is in the ticket description or in the `triage` comment. Read both, for every ticket: call `mcp__linear__list_comments` on each one, even when the description already looks like a brief. `triage` writes its brief, with `Level:` and `Tool:` at the end, as a comment.
+- The brief is in the ticket description or in the `triage` comment. Read both, for every ticket: call the Linear tool `list_comments` on each one, even when the description already looks like a brief. `triage` writes its brief, with `Level:` and `Tool:` at the end, as a comment.
 - Read the repo's lint, type and test commands from `AGENTS.md`, `CLAUDE.md` or `docs/agents/`. They win over the defaults under *Check*.
 - Paths have spaces. Quote every path.
 - Check the code review can run, before any builder starts. A review that fails only at the end of a ticket parks work that was already built.
@@ -30,7 +30,7 @@ Run this in a main session (the pane `factory-create` made). Not in a subagent: 
 
 ## The brief
 
-Each ready ticket has a brief, in the form of `define-work`'s [ticket-brief.md](../define-work/references/ticket-brief.md). It is in the description or in the `triage` comment (`mcp__linear__list_comments`). You use:
+Each ready ticket has a brief, in the form of `define-work`'s [ticket-brief.md](../define-work/references/ticket-brief.md). It is in the description or in the `triage` comment (Linear `list_comments`). You use:
 
 - **Test seams** and **Done check**: given to the builder; you run the Done check yourself.
 - **Level**: picks the model.
@@ -55,7 +55,7 @@ Always pass an explicit `model` to every agent you start. Never let it take this
 
 ## Order
 
-Only `blockedBy` decides order. Read it with `mcp__linear__get_issue` and `includeRelations: true`. The `01 - ` in a title is a hint for people, not a dependency.
+Only `blockedBy` decides order. Read it with Linear `get_issue` and `includeRelations: true`. The `01 - ` in a title is a hint for people, not a dependency.
 
 A ticket is ready to start when every ticket in its `blockedBy` (inside this scope) is `Done`.
 
@@ -63,7 +63,7 @@ A ticket is ready to start when every ticket in its `blockedBy` (inside this sco
 
 All work happens on `base_branch` in `base_worktree_path`. No pool, no extra worktrees or branches, no merges, no cleanup. Everything else still applies.
 
-1. Get the parent (`mcp__linear__get_issue`), its sub-tickets (`mcp__linear__list_issues` with `parentId`), and each one's relations and brief (description and comments, see *The brief*). Leave out and report sub-tickets that are not `ready-for-agent`. Move the parent to `In Progress`. Never mark the parent `Done`; the PR closes it.
+1. Get the parent (Linear `get_issue`), its sub-tickets (Linear `list_issues` with `parentId`), and each one's relations and brief (description and comments, see *The brief*). Leave out and report sub-tickets that are not `ready-for-agent`. Move the parent to `In Progress`. Never mark the parent `Done`; the PR closes it.
 2. Sort by `blockedBy`. When there is a choice, take the lower title number.
 3. For each sub-ticket, one at a time:
    - Check its label again. Changed: park it and everything that waits for it.
@@ -79,7 +79,7 @@ All work happens on `base_branch` in `base_worktree_path`. No pool, no extra wor
 
 ### 1. Make the state file
 
-Get the project (`mcp__linear__get_project`) and its tickets (`mcp__linear__list_issues`). For each: label, relations, and the brief from both the description and the comments (`mcp__linear__list_comments`). Tickets that are not `ready-for-agent`: leave out and report. They do not block the others.
+Get the project (Linear `get_project`) and its tickets (Linear `list_issues`). For each: label, relations, and the brief from both the description and the comments (Linear `list_comments`). Tickets that are not `ready-for-agent`: leave out and report. They do not block the others.
 
 Write the state to `$(git -C "<base_worktree_path>" rev-parse --git-common-dir)/factory/<base_branch>.json`. It is inside `.git`, so it is never committed:
 
@@ -219,7 +219,7 @@ And always: run the brief's Done check yourself. Do not trust the builder's repo
 
 ## Build notes
 
-When a ticket passes its check (before you move it to `Done`), post one Linear comment on it (`mcp__linear__save_comment`), headed `## Build notes`:
+When a ticket passes its check (before you move it to `Done`), post one Linear comment on it (Linear `save_comment`), headed `## Build notes`:
 - The builder's **Decisions**, from its report file (`report_path`). The file is missing: say so in the comment, never rebuild the Decisions from memory.
 - What you saw yourself: touched files the brief did not point to, and anything the diff shows that the builder did not mention. Add it as a **Beyond scope** entry or a **Left out** entry.
 - Fixes after a failed check, and how you resolved any merge conflict (what each side wanted, what was kept).
