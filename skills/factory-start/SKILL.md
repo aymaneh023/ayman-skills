@@ -11,7 +11,7 @@ Run this in a main session (the pane `factory-create` made). Not in a subagent: 
 
 ## Inputs
 
-- `linear_project_url` **or** `linear_parent_issue`. Exactly one, always named. Never guess it from the branch or path. Missing, or both given: ask.
+- `linear_project_url` **or** `linear_parent_issue`. Exactly one, always named by the caller: a branch or path can match more than one target. Missing, or both given: ask.
 - `base_branch`: default `git branch --show-current`.
 - `base_worktree_path`: default `git rev-parse --show-toplevel`.
 - `max_concurrency`: project mode only. Default and cap: `factory.maxParallelAgents` in `~/.claude/guard/limits.json` (the Performance page in Herdr sets it), 2 when the file or key is missing. Each agent adds a Claude process plus its own tests, type check and linter, and more than two at once has frozen a 16 GB Mac. Read the file when the run starts. A caller who asks for more gets the cap, and you say so. For 2 tickets, a pool is not needed.
@@ -39,11 +39,11 @@ Each ready ticket has a brief, in the form of `define-work`'s [ticket-brief.md](
 - **Test seams** and **Done check**: given to the builder; you run the Done check yourself.
 - **Level**: picks the model.
 - **Tool**: anything but empty or `claude` (e.g. `codex`): do not build it here. Park it and put it in the report.
-- **For the user**: never run. Collect it for the report.
+- **For the user**: collect it for the report. These steps cost money or touch real services, so the user runs them.
 
 ## Model
 
-Always pass an explicit `model` to every agent you start. Never let it take this session's model. Pick it from the Level, as [tools.md](../define-work/references/tools.md) says:
+Pass an explicit `model` to every agent you start: without one, it takes this session's model, which may be the most expensive. Pick it from the Level, as [tools.md](../define-work/references/tools.md) says:
 
 | Level | `model` |
 |---|---|
@@ -52,10 +52,10 @@ Always pass an explicit `model` to every agent you start. Never let it take this
 | `heavy` | `opus` |
 
 - Where the Level comes from: the last `Level:` line in the `triage` comment (headed `## Agent Brief`). No such comment: the description. Both have one: the comment wins, because triage wrote it later. Save `level_source` (`comment` or `description`) in the state file next to `level`.
-- No Level in either place: `sonnet`, with `level_source: none`. Name those tickets in the first progress message, so the user can correct it before they start. Never default silently.
-- Pick once, at the start. Do not change it during the run.
+- No Level in either place: `sonnet`, with `level_source: none`. Name those tickets in the first progress message, so the user can correct it before they start.
+- Pick once, at the start, so the state file, the Build notes and the report agree.
 - A fix for the check can use `haiku` only when it is clearly mechanical (an unused import).
-- Never run two `heavy` tickets at the same time.
+- Run at most one `heavy` ticket at a time: it uses the most expensive model.
 
 ## Order
 
@@ -133,7 +133,7 @@ For each ready ticket, up to the free slots, with `<id>` = its lowercase Linear 
 
 ### 3. Wait
 
-Wait for the next notification. Do not poll. Handle one at a time, in the order they come. That keeps merges one at a time.
+Wait for the next notification; it arrives on its own. Handle one at a time, in the order they come. That keeps merges one at a time.
 
 ### 4. Check, then merge
 
@@ -146,14 +146,14 @@ Check the ticket in its own worktree (*Check*). Touched files: `git -C "$sub_pat
   ```bash
   git -C "<base_worktree_path>" merge --no-ff "<base_branch>-<id>" -m "<ID>: <title>"
   ```
-  A conflict: `git merge --abort`. Start a fixer in the ticket's worktree to rebase on the current `base_branch`. Check and merge again. Never solve a conflict by dropping one side.
+  A conflict: `git merge --abort`. Start a fixer in the ticket's worktree to rebase on the current `base_branch`. Check and merge again. The rebase keeps what both sides need; dropping one side loses a ticket's work.
 - Merged: post its Build notes (*Build notes*), then move it to `Done` in Linear. `state: done`. Keep the worktree and branch until the end.
 
 Then back to step 2: start what is now ready, before you wait again.
 
 ### 5. Stuck
 
-Nothing `running`, nothing ready, but not all `done` or `parked`: stop. Report which tickets are stuck and why (a label change, a `blockedBy` loop, a parked dependency). Never spin.
+Nothing `running`, nothing ready, but not all `done` or `parked`: stop. Report which tickets are stuck and why (a label change, a `blockedBy` loop, a parked dependency).
 
 ### 6. Final check
 
@@ -211,7 +211,7 @@ node ~/dev/vendor/phassle-multi-code-review/scripts/mcr.mjs review "<worktree pa
 On Windows, put `NODE_OPTIONS="--import=file:///C:/Users/AymanElHattache/.claude/hooks/mcr-winpath.mjs"` in front of it. That hook turns `C:\` paths into `/c/` paths for the Docker gateway. macOS needs nothing extra.
 
 - Exit 0: passed.
-- Exit 1: blocking findings. They count as a failed check: send them to the builder to fix. A finding the builder thinks is wrong goes to the user under Build notes; never silence it.
+- Exit 1: blocking findings. They count as a failed check: send them to the builder to fix. A finding the builder thinks is wrong goes to the user under Build notes, so the user decides.
 - Exit 2: read stderr. Only `mcr: the gateway does not answer` means Docker is off: go on without the review and say so in the Report. Any other exit 2 is a broken review, not a skipped one: set the ticket to `parked` (not `Done` in Linear), and give the exact stderr with the parked tickets in the Report. A ticket is never `done` without a review that ran or a gateway that was off.
 
 Two things to read in the review output, whatever the exit code:
@@ -220,16 +220,16 @@ Two things to read in the review output, whatever the exit code:
 
 For the whole-branch check, use `--base main` on `base_worktree_path`.
 
-Then **test first**: every code change must have a test seen red before it. Read the ticket's commits oldest first (`git -C "<worktree path>" log --reverse --name-only <start>..HEAD`, where `<start>` is `<base_branch>` in project mode and the saved `start` in ticket mode). Each commit that changes a source file must change a test file itself, or come after a commit that does. A source commit with no test before it: `SendMessage` the builder to prove those tests red. In a temporary worktree at the commit before that code, copy in the new test files, run them, and report the output. They must fail for the reason the test names. A test that passes without the code tests nothing: the builder fixes the test. The proof goes in the Build notes. No red proof: the check fails.
+Then **test first**: every code change must have a test seen red before it. Read the ticket's commits oldest first (`git -C "<worktree path>" log --reverse --name-only <start>..HEAD`, where `<start>` is `<base_branch>` in project mode and the saved `start` in ticket mode). Each commit that changes a source file must change a test file itself, or come after a commit that does. A source commit with no test before it fails the check: `SendMessage` the builder to add the missing test, red first. The order of the commits is the proof; the builder saw each test red while it built.
 
 Then **standards**: when the repo has a `CODING_STANDARDS.md`, read it and check the ticket's diff against every rule in it. A broken rule fails the check: `SendMessage` the builder to fix it, as for a failed Done check.
 
-And always: run the brief's Done check yourself. Do not trust the builder's report. Never lint the whole repo as the check. Never run paid checks.
+And always: run the brief's Done check yourself, because the builder's report says what it believes and the check says what holds. Lint only the touched files, so problems in code the ticket did not touch don't block it. Leave paid checks to the user.
 
 ## Build notes
 
 When a ticket passes its check (before you move it to `Done`), post one Linear comment on it (Linear `save_comment`), headed `## Build notes`:
-- The builder's **Decisions**, from its report file (`report_path`). The file is missing: say so in the comment, never rebuild the Decisions from memory.
+- The builder's **Decisions**, from its report file (`report_path`). The file is missing: say so in the comment. Decisions rebuilt from memory would be your guesses, not the builder's.
 - What you saw yourself: touched files the brief did not point to, and anything the diff shows that the builder did not mention. Add it as a **Beyond scope** entry or a **Left out** entry.
 - Fixes after a failed check, and how you resolved any merge conflict (what each side wanted, what was kept).
 - The "For the user" steps with exact commands.
