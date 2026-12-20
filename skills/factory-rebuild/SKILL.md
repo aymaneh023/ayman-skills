@@ -31,11 +31,7 @@ Ask one free-text question, with the PR title and URL, the branch and the ticket
 
 Never guess the goal from the branch, the commits or the PR title. The old session's context is gone; guessing solves the wrong problem.
 
-## 3. Move the ticket
-
-Move the ticket to `In Progress` (Linear `save_issue`), only after step 5 confirms the prompt landed. Leave its labels alone. Never move a parent ticket: only the ticket this branch builds.
-
-## 4. Write the starting prompt
+## 3. Write the starting prompt
 
 > You resume work on branch `<branch>` in the worktree `<worktree path>`<, the head of PR <pr-url> ("<pr-title>"), into `<base>`>. Its earlier session was closed. Before you change anything, read `git log --oneline <base>..HEAD`, `git diff --stat <base>...HEAD` and the ticket `<ID>` with its comments (Linear `get_issue`, `list_comments`; the `## Build notes` comment holds the earlier decisions).
 >
@@ -49,18 +45,22 @@ Move the ticket to `In Progress` (Linear `save_issue`), only after step 5 confir
 
 Leave out the PR parts when there is no PR; then ask before opening one.
 
-## 5. Run `spin-up-worktree`
+## 4. Run `spin-up-worktree`
 
 Do its steps in place (not as a background agent), with:
 
 - `branch: <branch>`
 - `label: <ID> <2–3 word title>`
 - `base_ref: <base>`: only used when the branch must be recreated
-- `starting_prompt: <the prompt from step 4>`
+- `starting_prompt: <the prompt from step 3>`
 - `install_deps: yes`
 - `model`: from the ticket's `Level:`, as `spin-up-worktree` says
 
 It fails or finds something unclear (two live spaces, a missing branch): tell the user exactly what it said. Do not retry.
+
+## 5. Move the ticket
+
+Once `spin-up-worktree` confirms the prompt landed, move the ticket to `In Progress` (Linear `save_issue`), so a failed spin-up leaves it as it was. Leave its labels alone, and move only the ticket this branch builds, never its parent.
 
 ## 6. Report, then watch
 
