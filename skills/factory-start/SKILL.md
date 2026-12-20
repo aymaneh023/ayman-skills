@@ -3,6 +3,8 @@ name: factory-start
 description: Build every ready ticket of one Linear project (or, in ticket mode, every sub-ticket of one parent ticket, one after another on one branch). Each ticket gets a background Claude Code agent that builds it with /tdd. Project mode runs a small pool in separate worktrees, ordered by `blockedBy`, checks each result and merges it into the base branch one at a time, then cleans up. Runs in the session factory-create starts in a worktree pane. Never inside a subagent.
 ---
 
+> Before you start, read `~/.config/valona-workflows/machine.md` if it exists. It answers this machine's folders, tools and commands; where it differs from this file, it wins.
+
 # Start assembly line
 
 Build the tickets that `define-work` made ready. Each ticket gets one background agent. You are the one who starts them, checks their work and merges it.
@@ -14,7 +16,7 @@ Run this in a main session (the pane `factory-create` made). Not in a subagent: 
 - `linear_project_url` **or** `linear_parent_issue`. Exactly one, always named by the caller: a branch or path can match more than one target. Missing, or both given: ask.
 - `base_branch`: default `git branch --show-current`.
 - `base_worktree_path`: default `git rev-parse --show-toplevel`.
-- `max_concurrency`: project mode only. Default and cap: `factory.maxParallelAgents` in `~/.claude/guard/limits.json` (the Performance page in Herdr sets it), 2 when the file or key is missing. Each agent adds a Claude process plus its own tests, type check and linter, and more than two at once has frozen a 16 GB Mac. Read the file when the run starts. A caller who asks for more gets the cap, and you say so. For 2 tickets, a pool is not needed.
+- `max_concurrency`: project mode only. Default and cap: `factory.maxParallelAgents` in `~/.claude/guard/limits.json` (the Performance page in Herdr sets it), 2 when the file or key is missing. Each agent adds a Claude process plus its own tests, type check and linter, and more than two at once has frozen a 16 GB machine. Read the file when the run starts. A caller who asks for more gets the cap, and you say so. For 2 tickets, a pool is not needed.
 
 ## The guard
 
@@ -27,10 +29,10 @@ The `guard` mod refuses tests, builds, type checks, linters and dev servers when
 - Read the repo's lint, type and test commands from `AGENTS.md`, `CLAUDE.md` or `docs/agents/`. They win over the defaults under *Check*.
 - Paths have spaces. Quote every path.
 - Check the code review can run, before any builder starts. A review that fails only at the end of a ticket parks work that was already built.
-  1. Docker answers: `docker info`. It doesn't and the machine has OrbStack (`orb status` says Stopped): run `orb start` and check again.
-  2. The review server can read the worktree: `docker inspect multi-code-review-review-mcp --format '{{range .Mounts}}{{.Source}} {{end}}'` lists a folder that contains `base_worktree_path`.
+  1. Docker answers: `docker info`. It doesn't: start Docker the way machine.md says, and check again.
+  2. The review server can read the worktree: `docker inspect <review container> --format '{{range .Mounts}}{{.Source}} {{end}}'` lists a folder that contains `base_worktree_path`. machine.md names the container.
 
-  Either fails: stop, and tell the user exactly which, with the fix (`orb start`, or widen `MCR_ROOT` in the review server's `.env` and run `docker compose up -d` there). No review server container at all: say so once, and go on under the exit 2 rule in *Check*.
+  Either fails: stop, and tell the user exactly which, with the fix (start Docker, or widen the folder the review server reads, as machine.md says). No review server container at all: say so once, and go on under the exit 2 rule in *Check*.
 
 ## The brief
 
@@ -205,10 +207,10 @@ Only the files the ticket touched. A full-project type check counts only errors 
 Then the deterministic review (Per Hassle's multi-code-review: offline analyzers, seconds, no tokens). It reviews the diff of the worktree against the branch it came from. It runs the repo's own eslint from the root's `node_modules`, and reads `lcov.info` files for coverage, so first run the repo's coverage command in every package the ticket touched (the repo's docs name it). A review that notes "eslint skipped" or no coverage report read: say so in the Build notes.
 
 ```bash
-node ~/dev/vendor/phassle-multi-code-review/scripts/mcr.mjs review "<worktree path>" --base "<base_branch>"
+node <review server clone>/scripts/mcr.mjs review "<worktree path>" --base "<base_branch>"
 ```
 
-On Windows, put `NODE_OPTIONS="--import=file:///C:/Users/AymanElHattache/.claude/hooks/mcr-winpath.mjs"` in front of it. That hook turns `C:\` paths into `/c/` paths for the Docker gateway. macOS needs nothing extra.
+machine.md gives the exact command for this machine. On Windows it needs a path hook in front, `NODE_OPTIONS="--import=file:///<home>/.claude/hooks/mcr-winpath.mjs"`, which turns `C:\` paths into `/c/` paths for the Docker gateway.
 
 - Exit 0: passed.
 - Exit 1: blocking findings. They count as a failed check: send them to the builder to fix. A finding the builder thinks is wrong goes to the user under Build notes, so the user decides.

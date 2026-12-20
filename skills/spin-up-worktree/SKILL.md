@@ -3,6 +3,8 @@ name: spin-up-worktree
 description: Make (or reopen) a git worktree, open it as a space in the Herdr app with a fresh Claude Code session, give that session a starting prompt from the caller, and check the prompt landed. Use whenever something needs its own branch and worktree with an agent in it: factory-create, factory-rebuild, or a direct "spin up an agent on branch X" or "spin up <ticket>". Not tied to Linear.
 ---
 
+> Before you start, read `~/.config/valona-workflows/machine.md` if it exists. It answers this machine's folders, tools and commands; where it differs from this file, it wins.
+
 # Spin up a worktree
 
 Make a worktree, install dependencies, open a space for it in the Herdr app with Claude Code in it, and give that session a prompt. This skill does not care *why*. The caller (`factory-create`, or the user) gives the starting prompt.
@@ -13,14 +15,14 @@ Make a worktree, install dependencies, open a space for it in the Herdr app with
 
 ## Two tools, one app
 
-The Herdr app (macOS) has two command-line tools. Use only these two:
+The Herdr app has two command-line tools (machine.md says where they are). Use only these two:
 
 | Tool | Job here |
 |---|---|
-| `herdr-app` (`~/.local/bin/herdr-app`) | Changes what the user sees: makes the space and tab, puts the focus back. |
-| `hc` (`~/.local/bin/hc`) | Talks to the terminals: waits for the session, reads its screen. |
+| `herdr-app` | Changes what the user sees: makes the space and tab, puts the focus back. |
+| `hc` | Talks to the terminals: waits for the session, reads its screen. |
 
-Never use the old `herdr` command (`/opt/homebrew/bin/herdr`). It talks to an old background server that the app does not show, so a session started with it is invisible to the user.
+Never use the old `herdr` command. It talks to an old background server that the app does not show, so a session started with it is invisible to the user.
 
 ## Always talk to the user's own window
 

@@ -3,6 +3,8 @@ name: define-work
 description: Plan and refine a Linear project or ticket until its tickets are ready for an agent to build alone in a worktree. Runs grill → spec → scenarios → split into tickets → refine, live in the current session, and writes only to Linear, never code. Use when the user wants to plan, scope, refine, break down or "define" a Linear project or ticket, turn an idea into agent-ready tickets, or refine a parked ticket further, even if they don't name this skill.
 ---
 
+> Before you start, read `~/.config/valona-workflows/machine.md` if it exists. It answers this machine's folders, tools and commands; where it differs from this file, it wins.
+
 # Define work
 
 Turn a Linear project (or one ticket) into tickets that an agent can build **from start to finish without asking anything**. That is the whole point: the worktree agent has nobody to ask, so every question must be answered here.
@@ -17,7 +19,7 @@ This runs in the session that calls it. It makes no worktree and writes no code.
 ## Before you start
 
 - The repo must be set up for Matt Pocock's skills: an "Agent skills" block in `CLAUDE.md` or `AGENTS.md` and files in `docs/agents/` (tracker = Linear, triage label names). If it is not, tell the user to run `/setup-matt-pocock-skills` first.
-- The stages below use Matt Pocock's skills and Per Hassle's `spec-to-scenarios`, linked into `~/.claude/skills/` from the clones in `~/dev/vendor/`. Load them like this, at the start of each stage, because the skills change between versions and memory of them goes stale:
+- The stages below use Matt Pocock's skills and Per Hassle's `spec-to-scenarios`, linked into `~/.claude/skills/` from local clones (machine.md says where). Load them like this, at the start of each stage, because the skills change between versions and memory of them goes stale:
   - **Grill**: load `grilling` and `domain-modeling` with the Skill tool.
   - **Spec, scenarios, split, refine**: `to-spec`, `spec-to-scenarios`, `to-tickets` and `triage` only start when a user types them, so the Skill tool cannot load them. Read `~/.claude/skills/<name>/SKILL.md` in full, and every file it links (for `triage`: `AGENT-BRIEF.md` and `OUT-OF-SCOPE.md`). When it names another skill that the Skill tool can load (`grilling`, `domain-modeling`), load that one with the Skill tool. Then follow it step by step, as if the user had typed it, with the changes this skill gives for that stage.
   - Not found: tell the user which skill is missing from `~/.claude/skills/`, and stop.
