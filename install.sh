@@ -41,3 +41,36 @@ while read -r name path; do
   fi
   link "$vendor/$path" "$HOME/.claude/skills/$name"
 done < "$repo/vendor-links.txt"
+
+# Harness: CLAUDE.md, status line and hooks are links into harness/claude, so an edit
+# here is live at once. A real file is replaced only when it holds the same text.
+claude="$HOME/.claude"
+mkdir -p "$claude/hooks"
+link_file() {  # link_file <target> <link path>
+  if [ -L "$2" ]; then return; fi
+  if [ -e "$2" ]; then
+    if cmp -s "$1" "$2"; then rm "$2"; else echo "skip $2 (differs from the harness; compare by hand)" >&2; return; fi
+  fi
+  ln -s "$1" "$2"
+  echo "linked $2"
+}
+link_file "$repo/harness/claude/CLAUDE.md" "$claude/CLAUDE.md"
+link_file "$repo/harness/claude/statusline-command.sh" "$claude/statusline-command.sh"
+for hook in "$repo"/harness/claude/hooks/*.sh; do
+  link_file "$hook" "$claude/hooks/$(basename "$hook")"
+done
+
+# Settings: merge, never replace. See harness/merge-settings.jq for the rules.
+settings="$claude/settings.json"
+[ -f "$settings" ] || echo '{}' > "$settings"
+merged="$(mktemp)"
+jq -n --slurpfile cur "$settings" --slurpfile tpl "$repo/harness/claude/settings.json" \
+  --slurpfile hooks "$repo/harness/claude/hooks.json" --arg dir "$claude" --arg os mac \
+  -f "$repo/harness/merge-settings.jq" > "$merged"
+if cmp -s <(jq -S . "$settings") <(jq -S . "$merged"); then
+  rm "$merged"
+else
+  cp "$settings" "$settings.bak-before-install"
+  mv "$merged" "$settings"
+  echo "merged $settings (old one in settings.json.bak-before-install)"
+fi

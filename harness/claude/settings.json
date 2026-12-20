@@ -1,0 +1,81 @@
+{
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "permissions": {
+    "allow": [
+      "mcp__claude_ai_Linear__list_issues",
+      "mcp__claude_ai_Linear__list_projects",
+      "mcp__claude_ai_Linear__list_users",
+      "mcp__claude_ai_Linear__save_issue_label"
+    ],
+    "defaultMode": "auto"
+  },
+  "model": "opus",
+  "skillOverrides": {
+    "diagnosing-bugs": "off",
+    "find-skills": "off",
+    "git-guardrails-claude-code": "off",
+    "pr": "off",
+    "grill-me": "off",
+    "handoff": "off",
+    "claude-handoff": "off",
+    "implement-spec": "off",
+    "improve-codebase-architecture": "off",
+    "setup-ts-deep-modules": "off",
+    "teach": "off",
+    "to-questionnaire": "off",
+    "tokenomics": "off",
+    "discover-conventions": "off",
+    "ayman-pr-file-comment": "off",
+    "ayman-pr-review": "off",
+    "codebase-design": "off",
+    "prototype": "off",
+    "ask-matt": "off",
+    "implement": "off",
+    "product-loop": "off",
+    "retro": "off",
+    "wayfinder": "off",
+    "dataviz": "off",
+    "keybindings-help": "off",
+    "ship-local": "off",
+    "steward": "off",
+    "fewer-permission-prompts": "off",
+    "claude-approvals": "off",
+    "loop": "off",
+    "schedule": "off",
+    "eval-builder": "off",
+    "workflow-authoring": "off",
+    "claude-in-chrome": "off",
+    "run": "off",
+    "plugin-authoring": "off",
+    "init": "off",
+    "security-review": "off"
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "bash __CLAUDE_DIR__/statusline-command.sh"
+  },
+  "enabledPlugins": {
+    "mattpocock-skills@claude-plugins-official": false,
+    "pocock-skills-cowork@synced": false,
+    "supermatt@anthropic-plugin-directory": false,
+    "caveman@anthropic-plugin-directory": false,
+    "priorities@synced": false,
+    "simplified-dutch@synced": false,
+    "task-estimation@synced": false
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium",
+      "autoCompactWindow": 1000000
+    }
+  },
+  "theme": "auto",
+  "syncClaudeAiSkills": false
+}

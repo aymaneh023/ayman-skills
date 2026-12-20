@@ -1,6 +1,6 @@
 # ayman-skills
 
-My own skills for one way of working, plus the list of Matt Pocock and Per Hassle skills I use with them. The Windows work laptop is the source: skills are edited in `~/.claude/skills/` there and copied here to bring them to the Mac.
+My Claude Code setup: my own skills for one way of working, the list of Matt Pocock and Per Hassle skills I use with them, and the harness around them (global `CLAUDE.md`, settings, hooks, status line and Herdr settings). One clone and one install script set up a Mac or a Windows machine the same way.
 
 ## Way of working
 
@@ -23,8 +23,31 @@ My own skills for one way of working, plus the list of Matt Pocock and Per Hassl
 | `ayman-pr-review` | Review comments on someone else's PR, in my voice |
 | `ayman-pr-file-comment` | Per-file comments on my own PR |
 | `durable-docs` | Check durable docs for content that won't last |
+| `factory-rebuild` | Put an agent back on a PR whose build session was closed |
+| `clear-english` | Clear English for explanations, docs and tickets |
 
 `ayman-tone` is not here: it comes with the claude.ai account.
+
+## Harness
+
+| File | What | Installed as |
+|---|---|---|
+| `harness/claude/CLAUDE.md` | Global instructions: which writing skill, where issues live | `~/.claude/CLAUDE.md` |
+| `harness/claude/settings.json` | Model, effort, auto mode, skills turned off, plugins turned off, no claude.ai skill sync, no AI attribution | merged into `~/.claude/settings.json` |
+| `harness/claude/hooks.json` | Which hooks run, and on which OS | merged into the same settings |
+| `harness/claude/hooks/mcr-stack.sh` | Mac only: starts the multi-code-review stack when a review needs it | `~/.claude/hooks/` |
+| `harness/claude/hooks/rekenhub-live-limit.sh` | Stops paid live-suite runs of Rekenhub after 50 a day | `~/.claude/hooks/` |
+| `harness/claude/statusline-command.sh` | Status line: model, folder, context use | `~/.claude/` |
+| `harness/herdr/` | Herdr app settings and keys (Mac key names) | not installed; copy to `~/.config/herdr-app/` by hand |
+
+The settings are merged, not replaced (rules in `harness/merge-settings.jq`): my values win, and keys the harness does not name stay as the machine has them. A hook is added only when no hook with the same command exists. The old settings file is kept as `settings.json.bak-before-install`. Settings are only placeholders here: the installer fills in the path of `~/.claude`.
+
+Not in this repo, because it is public:
+- The Valona team flows (`valona-workflows`): the Claude plugins hookbook, guard, overview, session-meter, browser-lanes and test-queue, the Herdr mods and the `team-main` layout. Install them from the team repo or zip. The Claude plugins load through `CLAUDE_CODE_PLUGIN_DIRS` in the settings, which the merge keeps.
+- The auto-mode description of each project (`autoMode` in the settings). Claude Code writes it per machine.
+- The Herdr hook `herdr-agent-state.sh`: Herdr installs it with its Claude Code integration.
+
+In the Herdr app I use the `team-main` layout with the side panels hidden.
 
 ## Install on the Mac
 
@@ -41,6 +64,18 @@ Also needed:
 - Docker running, then once: `cd ~/dev/vendor/phassle-multi-code-review && ./setup.sh`. The Windows-only `mcr-winpath` hook and the local gateway patch are not needed on macOS.
 - Repos live under `~/dev`, and `~/dev` is a trusted folder in Claude Code (`spin-up-worktree` starts sessions there).
 
-## Bringing changes over from Windows
+On the Mac the harness files are links into this repo, so an edit here is live at once. `install.sh` replaces a real file only when it holds the same text; otherwise it says so and leaves it.
 
-Copy the changed skill folders from `~/.claude/skills/` into `skills/`, update `vendor-links.txt` if the vendor links changed, commit and push with the personal account (`gh auth switch -u aymaneh023`, then back to `aymaneh023-val`). On the Mac: `git pull` and `./install.sh`.
+## Install on Windows
+
+```powershell
+winget install jqlang.jq
+git clone https://github.com/aymaneh023/ayman-skills.git $HOME\dev\ayman-skills
+& $HOME\dev\ayman-skills\install.ps1
+```
+
+It links my skills (junctions), copies the harness files into `~/.claude` and merges the settings. A file that differs is first kept as `<name>.bak-before-install`. Claude Code runs the hooks with Git Bash, which also needs `jq`. Run it again after a pull.
+
+## Bringing changes over
+
+Edit skills and harness files in this repo, commit and push with the personal account (`gh auth switch -u aymaneh023`, then back to `aymaneh023-val`). On the other machine: `git pull`, then run the install script again. A settings change made in Claude Code itself (for example `/config`) goes to `~/.claude/settings.json` only: copy it into `harness/claude/settings.json` to keep it.
