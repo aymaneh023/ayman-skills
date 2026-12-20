@@ -61,7 +61,7 @@ Pass an explicit `model` to every agent you start: without one, it takes this se
 
 Only `blockedBy` decides order. Read it with Linear `get_issue` and `includeRelations: true`. The `01 - ` in a title is a hint for people, not a dependency.
 
-A ticket is ready to start when every ticket in its `blockedBy` (inside this scope) is `Done`.
+A ticket is ready to start when every ticket in its `blockedBy` (inside this scope) is `done` in the state file: merged into the base branch. Linear shows those as `In Review` until the PR merges, so read readiness from the state file, not from Linear.
 
 ## Ticket mode
 
@@ -79,7 +79,7 @@ Branches and Linear follow from that:
    - `start=$(git -C "<base_worktree_path>" rev-parse HEAD)`. Move it to `In Progress`.
    - Start one builder (*Builder prompt*), in `base_worktree_path`. Wait for it. Never two at once: they share the folder.
    - Save its report to its report file, as step 4 of project mode says.
-   - Check it (*Check*), with `--base <pr_base>` for the review. Touched files: `git -C "<base_worktree_path>" diff --name-only --diff-filter=ACMR $start..HEAD`. Fails: `SendMessage` the same builder to fix exactly those errors. Check again. Never go on while it fails.
+   - Check it (*Check*), with `--base <pr_base>` for the review. Touched files: `git -C "<base_worktree_path>" diff --name-only --diff-filter=ACMR $start..HEAD`. Fails: `SendMessage` the same builder to fix exactly those errors. Check again. Go on to the next sub-ticket only when the check passes: the next branch starts from this one, so a failure left here is inherited by every later PR.
    - Post its Build notes (*Build notes*). Leave it `In Progress`.
 4. Final check (step 6 of project mode), on the last branch.
 5. Report. On the user's yes, open one PR per sub-ticket, oldest first, each into its `pr_base`. Each PR gets the `pr-message` skill, `review-loop` and an `@codex review` comment. Then move each sub-ticket to `In Review`. Pushing makes Linear move it back to `In Progress`, so check its status after each push and set it again.
@@ -147,7 +147,7 @@ Check the ticket in its own worktree (*Check*). Touched files: `git -C "$sub_pat
   git -C "<base_worktree_path>" merge --no-ff "<base_branch>-<id>" -m "<ID>: <title>"
   ```
   A conflict: `git merge --abort`. Start a fixer in the ticket's worktree to rebase on the current `base_branch`. Check and merge again. The rebase keeps what both sides need; dropping one side loses a ticket's work.
-- Merged: post its Build notes (*Build notes*), then move it to `Done` in Linear. `state: done`. Keep the worktree and branch until the end.
+- Merged: post its Build notes (*Build notes*), then move it to `In Review` in Linear: it goes to `Done` only when the PR into `main` merges (*After the merge*). `state: done`. Keep the worktree and branch until the end.
 
 Then back to step 2: start what is now ready, before you wait again.
 
@@ -166,13 +166,13 @@ Remove every worktree and branch this run made:
 git -C "<base_worktree_path>" worktree remove "<base_worktree_path>-<id>"
 git -C "<base_worktree_path>" branch -d "<base_branch>-<id>"
 ```
-Never `-D` or `--force`. One refuses: leave it and report it.
+Delete with `-d` and without `--force`: a refusal means unmerged or uncommitted work, and whether to discard it is the user's call. Leave the one that refuses and report it.
 
 ## Builder prompt
 
 The builder is alone. It cannot ask anything. Give it all of this:
 
-> You build Linear ticket `<ID>` (`<title>`) alone, in the worktree `<worktree path>` on branch `<branch>`. First run `git -C "<worktree path>" branch --show-current`. It must print `<branch>`; if not, stop and report. Run every git, file and shell command inside that worktree. Run each git command as its own call with `git -C "<worktree path>"`, never as `cd ... && git ...`: the permission check refuses the combined form. Never touch another worktree or branch.
+> You build Linear ticket `<ID>` (`<title>`) alone, in the worktree `<worktree path>` on branch `<branch>`. First run `git -C "<worktree path>" branch --show-current`. It must print `<branch>`; if not, stop and report. Run every git, file and shell command inside that worktree. Run each git command as its own call with `git -C "<worktree path>"`, never as `cd ... && git ...`: the permission check refuses the combined form. Work only in this worktree and on this branch: other builders and the user's own checkout use sibling worktrees of the same repository, and a change there is lost or collides.
 >
 > Use the `tdd` skill, against the test seams in the brief. Commit on `<branch>` in small commits that start with `<ID>:`. Commit each test while it is red, before the code that turns it green: the check reads the commit order. Do not push, open a PR or change Linear. Do not run what is under "For the user" (paid calls, evals, deploys). Only prepare it.
 >
@@ -215,7 +215,7 @@ On Windows, put `NODE_OPTIONS="--import=file:///C:/Users/AymanElHattache/.claude
 - Exit 2: read stderr. Only `mcr: the gateway does not answer` means Docker is off: go on without the review and say so in the Report. Any other exit 2 is a broken review, not a skipped one: set the ticket to `parked` (not `Done` in Linear), and give the exact stderr with the parked tickets in the Report. A ticket is never `done` without a review that ran or a gateway that was off.
 
 Two things to read in the review output, whatever the exit code:
-- **Many findings from one rule** usually mean the analyzer has no config, not many bugs. Example: knip reports test files as unused, and every export as only used by tests, because the repo has no knip config. Check one finding against the code. If it is wrong, do not send the flood to the builder; it is not a failed check. Put it under "For the user" in the Build notes, with the config that would fix it (for knip: `entry` = the test globs, `ignoreExportsUsedInFile: true`).
+- **Many findings from one rule** usually mean the analyzer is misconfigured for this repo, not that the code has many bugs (for example, an unused-code analyzer with no entry points reports every test file as unused). Check one finding against the code. If it is wrong, the builder gets nothing to fix: it is not a failed check. Put it under "For the user" in the Build notes, with the analyzer config that would fix it.
 - **A partial review**: a note says the model reviewers skipped files (over the prompt budget) or did not finish (out of time). Read the diff of those files yourself for correctness and tests, and write "review partial: <files>" in the Build notes.
 
 For the whole-branch check, use `--base main` on `base_worktree_path`.
@@ -228,7 +228,7 @@ And always: run the brief's Done check yourself, because the builder's report sa
 
 ## Build notes
 
-When a ticket passes its check (before you move it to `Done`), post one Linear comment on it (Linear `save_comment`), headed `## Build notes`:
+When a ticket passes its check (before you move it on in Linear), post one Linear comment on it (Linear `save_comment`), headed `## Build notes`:
 - The builder's **Decisions**, from its report file (`report_path`). The file is missing: say so in the comment. Decisions rebuilt from memory would be your guesses, not the builder's.
 - What you saw yourself: touched files the brief did not point to, and anything the diff shows that the builder did not mention. Add it as a **Beyond scope** entry or a **Left out** entry.
 - Fixes after a failed check, and how you resolved any merge conflict (what each side wanted, what was kept).
@@ -253,8 +253,8 @@ The user says the PR is merged: close the run out, in this order. Check first wi
 
 1. **Threads.** The merge accepts the risks. Resolve every open thread from `review-loop`: `review-status.sh threads <pr>`, then `review-status.sh resolve <thread-id> <file>` with a one-line reply: "Accepted at merge, see Risk in the PR body." Ask items still open: list them, leave them open.
 2. **Main.** In the repo's main checkout (`git rev-parse --path-format=absolute --git-common-dir` without `/.git`): `git fetch origin --prune`, then `git merge --ff-only origin/main` when it is on `main` with a clean tree. Otherwise say why you skipped it.
-3. **Worktree and branch.** From the main checkout: `git worktree remove "<base_worktree_path>"`, then `git branch -d <base_branch>`. `-d` needs the branch in `main`, so update `main` first. Never `-D` or `--force`. One refuses: leave it and report it. Delete the state file and its report folder.
-4. **Linear.** Every `done` ticket is `Done`. Ticket mode: only the sub-ticket of the merged PR goes to `Done`; never touch the parent. Check that the next PR in the stack now points at `<base-ref>` (GitHub does this when the merged branch is deleted; otherwise `gh pr edit <next> --base <base-ref>`).
+3. **Worktree and branch.** From the main checkout: `git worktree remove "<base_worktree_path>"`, then `git branch -d <base_branch>`. `-d` needs the branch in `main`, so update `main` first. Use no `-D` or `--force`: a refusal means unmerged work the user decides on. Leave the one that refuses and report it. Delete the state file and its report folder.
+4. **Linear.** Every `done` ticket of the merged PR goes from `In Review` to `Done`. Ticket mode: only the sub-ticket of the merged PR goes to `Done`; never touch the parent. Check that the next PR in the stack now points at `<base-ref>` (GitHub does this when the merged branch is deleted; otherwise `gh pr edit <next> --base <base-ref>`).
 
 Ticket mode closes out one PR at a time. Do steps 3 and 6 (worktree and space) only after the last PR of the stack merges; until then the worktree holds the later branches.
 5. **Report** in one short list: what you resolved, removed and updated, and what you left and why.
