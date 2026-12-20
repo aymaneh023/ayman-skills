@@ -45,19 +45,20 @@ Each ready ticket has a brief, in the form of `define-work`'s [ticket-brief.md](
 
 ## Model
 
-Pass an explicit `model` to every agent you start: without one, it takes this session's model, which may be the most expensive. Pick it from the Level, as [tools.md](../define-work/references/tools.md) says:
+Pass an explicit `model` to every agent you start, so the state file, the Build notes and the report name the model that really built it. Pick it from the Level, as [tools.md](../define-work/references/tools.md) says:
 
 | Level | `model` |
 |---|---|
-| `light` | `haiku` |
-| `standard` (default) | `sonnet` |
+| `light` | `sonnet` |
+| `standard` (default) | `opus` |
 | `heavy` | `opus` |
 
+Opus builds almost everything: it costs about twice Sonnet per token, and one fix round or a misread brief costs more than that. `light` is the exception, for tickets that are clearly mechanical.
+
 - Where the Level comes from: the last `Level:` line in the `triage` comment (headed `## Agent Brief`). No such comment: the description. Both have one: the comment wins, because triage wrote it later. Save `level_source` (`comment` or `description`) in the state file next to `level`.
-- No Level in either place: `sonnet`, with `level_source: none`. Name those tickets in the first progress message, so the user can correct it before they start.
+- No Level in either place: `opus`, with `level_source: none`. Name those tickets in the first progress message, so the user can correct it before they start.
 - Pick once, at the start, so the state file, the Build notes and the report agree.
 - A fix for the check can use `haiku` only when it is clearly mechanical (an unused import).
-- Run at most one `heavy` ticket at a time: it uses the most expensive model.
 
 ## Order
 
@@ -104,7 +105,7 @@ Write the state to `$(git -C "<base_worktree_path>" rev-parse --git-common-dir)/
       "blocked_by": [],
       "level": "standard",
       "level_source": "comment",
-      "model": "sonnet",
+      "model": "opus",
       "branch": null,
       "worktree_path": null,
       "agent_id": null,

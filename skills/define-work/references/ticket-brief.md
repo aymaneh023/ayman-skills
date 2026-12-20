@@ -1,6 +1,6 @@
 # Ticket brief
 
-The brief is the comment `triage` posts on a `ready-for-agent` ticket. Write it as Matt's `triage` AGENT-BRIEF says, and add the parts below. The agent that builds the ticket runs alone in a worktree. If it would have to ask something, the brief is not done.
+The brief is the comment `triage` posts on a `ready-for-agent` ticket. Write it as Matt's `triage` AGENT-BRIEF says, and add the parts below. The agent that builds the ticket runs alone in a worktree. If it would have to ask something, the brief is not done. A strong builder doesn't make a vague brief safe: it fills each gap with a confident choice, and that choice then looks decided. So every choice the user cares about (a model, a prompt shape, a name, a limit) is in the brief, or is an open question that keeps the ticket from `ready-for-agent`.
 
 ## Extra parts
 
@@ -19,9 +19,9 @@ If the real proof needs a paid run (an eval, a Perplexity call), write that unde
 
 **Level.** `light`, `standard` (default) or `heavy`. See [tools.md](tools.md).
 
-- `light`: docs, small config changes, summaries, `/durable-docs`.
+- `light`: clearly mechanical work only: docs, small config changes, summaries, `/durable-docs`. It is built by a cheaper model.
 - `standard`: normal code, prompts, queries.
-- `heavy`: new agent logic, a hard prompt redesign, a change across many parts.
+- `heavy`: new agent logic, a hard prompt redesign, a change across many parts. Built by the same model as `standard`; it tells the user the ticket is big, and may be a sign to split it.
 
 **Tool.** Leave empty, unless there is a reason to name one (`claude`, `codex`, `copilot`). Example reason: "try this one in Codex".
 

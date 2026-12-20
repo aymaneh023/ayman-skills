@@ -69,7 +69,7 @@ With:
 - `base_ref: main`, or the ticket's base
 - `starting_prompt: <the prompt from step 3>`
 - `install_deps: yes`
-- `model: sonnet`. This session only plans the order, checks and merges. The builders it starts get their own model per ticket Level. Never `opus` here.
+- `model: opus`. This session judges the builders' work: failed checks, review findings, merge conflicts and the Build notes. The builders it starts get their own model per ticket Level.
 
 It fails (unclear branch, check failed): tell the user exactly what it said. Do not retry.
 

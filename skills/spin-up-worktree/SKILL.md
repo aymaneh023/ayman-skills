@@ -57,10 +57,10 @@ Do the steps in this session: they are about ten short commands, and the questio
 - `starting_prompt`: the exact text for the new session. The caller writes it.
 - `install_deps`: default yes.
 - `model`: `haiku`, `sonnet` or `opus`. Not given:
-  - A Linear ticket is involved: read the `Level:` in its brief (the `triage` comment, Linear `list_comments`) and map it with [tools.md](../define-work/references/tools.md): `light` → `haiku`, `standard` → `sonnet`, `heavy` → `opus`.
-  - No ticket, or no Level: `sonnet`.
+  - A Linear ticket is involved: read the `Level:` in its brief (the `triage` comment, Linear `list_comments`) and map it with [tools.md](../define-work/references/tools.md): `light` → `sonnet`, `standard` and `heavy` → `opus`.
+  - No ticket, or no Level: `opus`.
 
-  Never leave it empty. An empty model takes the default from `settings.json`, which is `opus`.
+  Never leave it empty: an empty model takes whatever `settings.json` says, which can change.
 
 ## Ticket
 
