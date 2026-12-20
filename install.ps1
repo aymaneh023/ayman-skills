@@ -14,6 +14,33 @@ foreach ($skill in Get-ChildItem "$PSScriptRoot\skills" -Directory) {
     }
 }
 
+# Vendor skills: clones the vendor repos into ~/dev/vendor (pulls nothing) and links the
+# skills in vendor-links.txt into Claude Code. Skips a clone or link that exists.
+$vendor = "$HOME\dev\vendor"
+New-Item -ItemType Directory -Force $vendor | Out-Null
+$repos = [ordered]@{
+    "mattpocock-skills"         = "https://github.com/mattpocock/skills.git"
+    "phassle-skills"            = "https://github.com/phassle/skills.git"
+    "phassle-multi-code-review" = "https://github.com/phassle/multi-code-review.git"
+}
+foreach ($name in $repos.Keys) {
+    if (-not (Test-Path "$vendor\$name")) { git clone $repos[$name] "$vendor\$name" }
+}
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+foreach ($line in Get-Content "$PSScriptRoot\vendor-links.txt") {
+    $parts = $line.Trim() -split '\s+', 2
+    if ($parts.Count -lt 2) { continue }
+    $target = Join-Path $vendor ($parts[1] -replace '/', '\')
+    $link = "$HOME\.claude\skills\$($parts[0])"
+    if (-not (Test-Path $target)) { Write-Warning "missing $target (vendor repo moved it?)"; continue }
+    if (Test-Path $link) {
+        if ((Get-Item $link).LinkType -ne 'Junction') { Write-Warning "skip $link (exists, not a link)" }
+        continue
+    }
+    New-Item -ItemType Junction -Path $link -Target $target | Out-Null
+    Write-Output "linked $link"
+}
+
 # Harness: copies CLAUDE.md, the status line and the hooks into ~/.claude (a file that
 # differs is kept as <name>.bak-before-install first), then merges the settings.
 # Needs jq on PATH (winget install jqlang.jq); the hooks and status line use it too.
