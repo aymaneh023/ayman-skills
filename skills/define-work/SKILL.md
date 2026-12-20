@@ -17,7 +17,7 @@ This runs in the session that calls it. It makes no worktree and writes no code.
 ## Before you start
 
 - The repo must be set up for Matt Pocock's skills: an "Agent skills" block in `CLAUDE.md` or `AGENTS.md` and files in `docs/agents/` (tracker = Linear, triage label names). If it is not, tell the user to run `/setup-matt-pocock-skills` first.
-- The stages below use Matt Pocock's skills and Per Hassle's `spec-to-scenarios`, linked into `~/.claude/skills/` from the clones in `~/dev/vendor/`. Load them like this, at the start of each stage, never from memory:
+- The stages below use Matt Pocock's skills and Per Hassle's `spec-to-scenarios`, linked into `~/.claude/skills/` from the clones in `~/dev/vendor/`. Load them like this, at the start of each stage, because the skills change between versions and memory of them goes stale:
   - **Grill**: load `grilling` and `domain-modeling` with the Skill tool.
   - **Spec, scenarios, split, refine**: `to-spec`, `spec-to-scenarios`, `to-tickets` and `triage` only start when a user types them, so the Skill tool cannot load them. Read `~/.claude/skills/<name>/SKILL.md` in full, and every file it links (for `triage`: `AGENT-BRIEF.md` and `OUT-OF-SCOPE.md`). When it names another skill that the Skill tool can load (`grilling`, `domain-modeling`), load that one with the Skill tool. Then follow it step by step, as if the user had typed it, with the changes this skill gives for that stage.
   - Not found: tell the user which skill is missing from `~/.claude/skills/`, and stop.
@@ -48,7 +48,7 @@ Find out where the project is now (existing spec? existing tickets? labels?), te
    **Pause:** show the list (title, waits for, one line of what it delivers) and ask which tickets to refine **now**. The others stay `needs-triage`; the user refines them later with `/define-work <ticket>`.
 5. **Refine.** For each chosen ticket, in `blockedBy` order, run `triage` on it. The brief it writes must follow [references/ticket-brief.md](references/ticket-brief.md): derive the **test seams** and the **done check** from the scenarios the ticket covers and agree them with the user here, and set the **level** and (if there is a reason) the **tool**. One ticket at a time.
    - A ticket that is too big to build in one session: do not force it. Leave it `needs-triage` and say "refine this one with `/define-work <ticket>`".
-   - Outcome `ready-for-agent`, `ready-for-human`, `needs-info` or `wontfix`: as `triage` says. Set it as the real Linear label and remove `needs-triage`. Check with Linear `get_issue` that the label is on the ticket. Tell the user about every ticket that does not end `ready-for-agent`.
+   - Outcome `ready-for-agent`, `ready-for-human`, `needs-info` or `wontfix`: as `triage` says. Set it as the real Linear label and remove `needs-triage`, with `addLabels` and `removeLabels` (the `labels` field replaces the whole set and would drop the ticket's other labels). Read the labels in the `save_issue` result. Tell the user about every ticket that does not end `ready-for-agent`.
 
 ## Report
 
@@ -56,4 +56,4 @@ End with a table: ticket, label, waits for, level, tool. Then say how to start t
 - Project mode: "Start it with `/factory-create <project-url>`."
 - Ticket mode: "Start it with `/factory-create <parent-ticket>`."
 
-Do not start anything yourself.
+Do not start anything yourself: the build starts in its own worktree session, which `/factory-create` makes.
