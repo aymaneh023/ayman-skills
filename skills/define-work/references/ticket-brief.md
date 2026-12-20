@@ -1,6 +1,6 @@
 # Ticket brief
 
-The brief is the comment `triage` posts on a `ready-for-agent` ticket. Write it as Matt's `triage` AGENT-BRIEF says, and add the parts below. The agent that builds the ticket runs alone in a worktree. If it would have to ask something, the brief is not done.
+The brief is the comment `triage` posts on a `ready-for-agent` ticket. Write it as Matt's `triage` AGENT-BRIEF says, and add the parts below. The agent that builds the ticket runs alone in a worktree, mostly on Sonnet. If it would have to ask something, the brief is not done. What the brief leaves open, the builder fills with its own choice, and in the PR that choice looks decided. So every choice the user cares about (a model, a prompt shape, a name, a limit) is in the brief, or stays an open question that keeps the ticket from `ready-for-agent`. A sharper brief is also what keeps the ticket on a cheaper model.
 
 ## Extra parts
 
@@ -17,11 +17,11 @@ The brief is the comment `triage` posts on a `ready-for-agent` ticket. Write it 
 
 If the real proof needs a paid run (an eval, a Perplexity call), write that under **For the user** instead. The agent prepares it and does not run it.
 
-**Level.** `light`, `standard` (default) or `heavy`. See [tools.md](tools.md).
+**Level.** `light`, `standard` (default) or `heavy`. See [tools.md](tools.md). The Level follows from how much the builder must judge for itself, so most tickets are `standard`.
 
-- `light`: docs, small config changes, summaries, `/durable-docs`.
-- `standard`: normal code, prompts, queries.
-- `heavy`: new agent logic, a hard prompt redesign, a change across many parts.
+- `light` (Haiku): the brief leaves nothing to judge. Docs, config, summaries, `/durable-docs`, renames, tests for behaviour that already exists, or a change the brief spells out step by step.
+- `standard` (Sonnet): normal code, prompts and queries, with the test seams and the Done check given.
+- `heavy` (Opus): only when, after splitting the ticket and settling more in the brief, it still needs deep judgement, or a mistake would be hard to see or undo: new agent logic with no pattern in the repo to follow, one change across many parts at once, logins and permissions, a migration that rewrites stored data. Write the reason on the line, `Level: heavy, because <reason>`, and agree it with the user.
 
 **Tool.** Leave empty, unless there is a reason to name one (`claude`, `codex`, `copilot`). Example reason: "try this one in Codex".
 

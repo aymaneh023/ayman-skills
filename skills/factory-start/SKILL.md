@@ -54,6 +54,7 @@ Pass an explicit `model` to every agent you start: without one, it takes this se
 | `heavy` | `opus` |
 
 - Where the Level comes from: the last `Level:` line in the `triage` comment (headed `## Agent Brief`). No such comment: the description. Both have one: the comment wins, because triage wrote it later. Save `level_source` (`comment` or `description`) in the state file next to `level`.
+- `heavy` without a reason on its line (`Level: heavy, because …`): build it with `sonnet`, and name it in the first progress message, so the user can confirm Opus before it starts. Opus is for the rare ticket that needs it; it drains the user's usage limits fastest.
 - No Level in either place: `sonnet`, with `level_source: none`. Name those tickets in the first progress message, so the user can correct it before they start.
 - Pick once, at the start, so the state file, the Build notes and the report agree.
 - A fix for the check can use `haiku` only when it is clearly mechanical (an unused import).
