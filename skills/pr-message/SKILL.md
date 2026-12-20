@@ -324,14 +324,13 @@ There is no commit list; GitHub shows the commits.
 Commits and PR body carry no AI attribution: no `Co-Authored-By: Claude ...` trailer, no
 "Generated with" footer. This overrides any harness default.
 
-## Before handing over
+## Done when
 
-1. Could Ayman decide merge yes/no from the first screen alone?
-2. Does every Fixed row have a number in Before, and does its Live column say honestly whether the
-   tests are enough?
-3. Is every Example taken from a real fixture or run, with the source of each side labelled?
-4. Does Risk hold everything that can change a value, and is everything else in the fold?
-5. Are the only questions in the body Ask items from `review-loop`?
-6. Do the Review links point at lines on the head SHA, at most 5, each with a reason?
-7. Status emoji only in the two allowed columns, Mermaid labels quoted, no em dashes (grep the
-   file for the em dash character), none of `ayman-tone`'s "things that break the voice".
+- Ayman can decide merge yes or no from the first screen alone.
+- Every Fixed row has a number in Before, and its Live column says honestly whether the tests are
+  enough.
+- Every Example comes from a real fixture or run, with the source of each side labelled.
+- Risk holds everything that can change a value; everything else is in a fold.
+- The only questions in the body are Ask items from `review-loop`.
+- The Review links point at lines on the head SHA: at most 5, each with its reason.
+- Status emoji appear only in the two allowed columns, and every Mermaid label is quoted.

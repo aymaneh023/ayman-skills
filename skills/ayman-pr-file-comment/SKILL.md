@@ -58,20 +58,19 @@ so "I did X, needed this because Y" rather than "you should know X".
 
 ## Rules
 
-- No em dashes, comma or period instead, same as every other Ayman artifact.
 - No bold section labels inside the comment itself. The two-part shape (what, then why) is
   structural, not typographic, it should read as one natural paragraph.
 - Name real symbols (`_last_call_token_buckets`, `_process_message`), never "the relevant
   function" or "this logic".
 - Don't restate the PR's overall why here, that already lives in the PR body via [[pr-message]].
   This comment's why is scoped to this one file's change.
-- Don't editorialize about quality ("nice clean refactor") — that's review language for someone
+- Don't editorialize about quality ("nice clean refactor"): that's review language for someone
   else's PR, not what an author says about his own file.
 
 ## Before posting
 
 1. Does it name the actual symbol changed, not a vague description of "the code"?
 2. Is the why in the same flowing paragraph, not split into a separate labelled section?
-3. Any em dashes or bold "What/Why" headers? Remove them, prose only.
+3. Any bold "What/Why" headers? Remove them, prose only.
 4. Would a reviewer who can already read the diff learn something from this, or does it just
    narrate what's visibly in front of them?

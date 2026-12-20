@@ -78,9 +78,8 @@ sentences, in plain terms, without over-explaining code they can already see in 
 
 ## Rules specific to review comments
 
-- **No em dashes.** Same as every other Ayman artifact — comma, full stop, or colon instead.
-- **No em dashes, again, because code reviewers reach for them constantly for parenthetical
-  asides** ("the fix here (which touches three files) is..."). Rewrite as two sentences.
+- **Parenthetical asides become their own sentence**: reviewers reach for em dashes and brackets
+  for them ("the fix here (which touches three files) is..."). Write two sentences instead.
 - **Name real files and symbols**, not "the relevant code" or "the logic in question". If a
   claim can be traced to a line, trace it and say where.
 - **Don't praise generically.** "Looks good", "LGTM", "nice work" carry no information here.
@@ -100,7 +99,7 @@ sentences, in plain terms, without over-explaining code they can already see in 
 2. Is the verdict on the core idea stated in one clear line, separate from any gaps?
 3. Is every gap tied to a concrete downstream consequence (a PR, a ticket, a caller), not
    vague risk-speak?
-4. Any em dashes, "LGTM", "looks good", "great work", or "just a nit"? Remove or replace with
+4. Any "LGTM", "looks good", "great work", or "just a nit"? Remove or replace with
    something specific.
 5. Does it read like it's talking to one person who'll actually act on it, not a broadcast to
    "reviewers"?
