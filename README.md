@@ -76,6 +76,13 @@ git clone https://github.com/aymaneh023/ayman-skills.git $HOME\dev\ayman-skills
 
 It links my skills (junctions), copies the harness files into `~/.claude` and merges the settings. A file that differs is first kept as `<name>.bak-before-install`. Claude Code runs the hooks with Git Bash, which also needs `jq`. Run it again after a pull.
 
+After the script, by hand:
+- The vendor skills: `install.ps1` does not clone `~/dev/vendor` or link the skills in `vendor-links.txt`. Clone the three vendor repos and make a junction for each line, as `install.sh` does on the Mac.
+- The Valona team flows: install them from the team repo or zip. Check that `CLAUDE_CODE_PLUGIN_DIRS` in `~/.claude/settings.json` points at the Windows plugin folders.
+- Herdr: `harness/herdr/keys.json` uses Mac key names (`cmd-…`). Do not copy it to Windows as it is; change `cmd` to `ctrl` first, or keep the Windows defaults. `settings.json` there is fine to copy.
+- multi-code-review: Docker running, `setup.sh` in its vendor folder once, and the Windows `mcr-winpath` hook. The merge keeps that hook when it is already in the settings.
+- Check the result: open Claude Code, look at the status line and run `/hooks` to see the hooks.
+
 ## Bringing changes over
 
 Edit skills and harness files in this repo, commit and push with the personal account (`gh auth switch -u aymaneh023`, then back to `aymaneh023-val`). On the other machine: `git pull`, then run the install script again. A settings change made in Claude Code itself (for example `/config`) goes to `~/.claude/settings.json` only: copy it into `harness/claude/settings.json` to keep it.
