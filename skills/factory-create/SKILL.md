@@ -5,7 +5,7 @@ description: Start the build of one Linear project, or one parent ticket with su
 
 # Create factory
 
-Take a project or ticket that `define-work` made ready, and start the build. This skill only does the Linear part: find the tickets, check they are ready, write the starting prompt. `spin-up-worktree` does the worktree, the app space and the session. `factory-start` does the build, inside that session.
+Take a project or ticket that `define-work` made ready, and start the build. This skill does the Linear side and keeps watch: it finds the tickets, checks they are ready, writes the starting prompt, and afterwards watches the build session and checks each result. `spin-up-worktree` does the worktree, the app space and the session. `factory-start` does the build, inside that session.
 
 ```
 /factory-create <linear-project-url>   # project mode
@@ -79,7 +79,7 @@ Tell the user: project or ticket, branch, worktree path, the space name, the ter
 
 Then watch the session until the build ends. The build session reports only on its own screen, so nobody hears it stop unless this session watches.
 
-1. Start a background shell (`run_in_background`) that runs `hcx wait <terminal> --timeout 600` in a loop, goes on while the reason is `timeout` and the status is `working`, and exits on any other result. Use `hc wait` only, never a hand-written poll loop: `hc wait` ends when the terminal is gone, a poll loop does not.
+1. Start a background shell (`run_in_background`) that runs `hcx wait <terminal> --timeout 600` in a loop, goes on while the reason is `timeout` and the status is `working`, and exits on any other result. Use `hcx wait` only, never a hand-written poll loop: `hcx wait` ends when the terminal is gone, a poll loop does not.
 2. When it wakes this session, read the screen (`hcx read <terminal> --lines 60`).
    - `blocked` (a permission or trust dialog): tell the user what the command is and whether it looks safe. Never answer the dialog yourself.
    - A question for the user, or a report: check the branch yourself (commits, `git status`, the Done check, the tests of every package it touched) before you relay anything. Say where your result differs from the session's report.
