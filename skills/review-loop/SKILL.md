@@ -51,6 +51,8 @@ For each comment, first state the **risk** in one sentence: what goes wrong, for
 | **Not valid** | The comment is wrong, already handled, or conflicts with a repo rule or ADR. | Why, pointing at the code, rule or ADR. |
 | **Ask** | It needs a product or design choice that the ticket does not settle. | Nothing yet; it goes to the user. |
 
+**One pattern, one decision.** When several threads raise the same issue in different places (the same missing check on five lines), decide it once, fix every instance in one commit, and answer each thread with the same reply pointing at that commit. One finding repeated is not five risks, and five separate fixes drift apart.
+
 Base each decision on the code you read, not on how the bot words the comment. A security or data-loss risk, or a wrong value on input we can expect, is never **Accept risk** on your own: make it **Fix** or **Ask**.
 
 Accepted risks go into the PR body as one line each under Risk (section 4), so the user sees them before merging.
@@ -75,5 +77,12 @@ When a round made any Fix, load the `pr-message` skill with the Skill tool and u
 Post the body without waiting for a yes: the user asked for it by starting the flow that opened the PR.
 
 ## 5. Hand over
+
+Record the outcome on the ticket, so it can be compared over time whether tickets get clearer and the builders hold up. Post one Linear comment on the PR's ticket (`save_comment`), headed `## Review outcome`, with one line each:
+- review rounds, and fixes per kind (wrong value, crash, security or data, regression, standards);
+- accepted risks and Ask items;
+- Gap and Judgement call entries in the ticket's `## Build notes`, when it has them.
+
+No ticket in the PR: skip it. These are counts, not a verdict; the user reads the trend.
 
 Send a push notification (PushNotification tool): `PR #<n> ready for your review: <accepted> risks accepted, <ask> need you.` End your turn with the PR link, the accepted risks and the Ask items, one line each. In a `factory-start` session, add: "Tell me when it is merged and I close it all out." (`factory-start`, *After the merge*).
