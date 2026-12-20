@@ -1,6 +1,6 @@
 ---
 name: spin-up-worktree
-description: Make (or reopen) a git worktree, open it as a space in the Herdr app with a fresh Claude Code session, and give that session a starting prompt from the caller. The session starts in the repo's own trusted checkout, so it keeps the approved permissions, then moves into the worktree. Checks that the prompt really landed. Use whenever something needs its own branch and worktree with an agent in it: factory-create, or a direct "spin up an agent on branch X" or "spin up <ticket>". Not tied to Linear.
+description: Make (or reopen) a git worktree, open it as a space in the Herdr app with a fresh Claude Code session, give that session a starting prompt from the caller, and check the prompt landed. Use whenever something needs its own branch and worktree with an agent in it: factory-create, factory-rebuild, or a direct "spin up an agent on branch X" or "spin up <ticket>". Not tied to Linear.
 ---
 
 # Spin up a worktree
@@ -45,7 +45,7 @@ Do the steps in this session: they are about ten short commands, and the questio
 - The window and the core must be the same pair: every terminal that `ha ls` shows must also be in `hcx ls`. One is missing: the window and the core do not match. Stop and tell the user what each one showed.
 - Run git from inside the target repo. Not clear which repo: ask.
 - Paths can have spaces (`Company profile agents`). Quote every path.
-- When unsure about a command, run `hc <command> --help` or `herdr-app commands`. The full manuals are what `hc --skill` and `herdr-app --skill` print, always current for the installed version.
+- When unsure about a command, run `hcx <command> --help` or `ha commands`. The full manuals are what `hcx --skill` and `ha --skill` print, always current for the installed version.
 
 ## Inputs
 
