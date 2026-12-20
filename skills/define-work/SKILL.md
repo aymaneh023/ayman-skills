@@ -51,6 +51,7 @@ Find out where the project is now (existing spec? existing tickets? labels?), te
 5. **Refine.** For each chosen ticket, in `blockedBy` order, run `triage` on it. The brief it writes must follow [references/ticket-brief.md](references/ticket-brief.md): derive the **test seams** and the **done check** from the scenarios the ticket covers and agree them with the user here, and set the **level** and (if there is a reason) the **tool**. One ticket at a time.
    - A ticket that is too big to build in one session: do not force it. Leave it `needs-triage` and say "refine this one with `/define-work <ticket>`".
    - Outcome `ready-for-agent`, `ready-for-human`, `needs-info` or `wontfix`: as `triage` says. Set it as the real Linear label and remove `needs-triage`, with `addLabels` and `removeLabels` (the `labels` field replaces the whole set and would drop the ticket's other labels). Read the labels in the `save_issue` result. Tell the user about every ticket that does not end `ready-for-agent`.
+   - A ticket that ends `needs-info`, `ready-for-human` or `wontfix` holds up only the tickets that wait for it, directly or through another ticket (`blockedBy`). Go on refining the others: the build reads only `blockedBy`, so they can still be built.
 
 ## Report
 
