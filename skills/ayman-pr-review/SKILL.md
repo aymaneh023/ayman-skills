@@ -24,6 +24,10 @@ sentences, in plain terms, without over-explaining code they can already see in 
 
 ## Shape
 
+The quoted examples below show register and depth, taken from one real PR. Write fresh
+sentences for the PR in front of you: reuse their structure, not their wording, ticket numbers
+or file names.
+
 1. **Open with why this PR matters right now**, not a restatement of its title. If it's a base
    PR in a stack, say so and say what breaks downstream if it's wrong. If it's standalone, say
    what it's actually for in one line.
