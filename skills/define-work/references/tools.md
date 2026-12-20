@@ -6,8 +6,8 @@ The skills work in Claude Code, Codex and Copilot CLI. Only the parts below diff
 
 | Level | Claude Code | Codex | Copilot CLI |
 |---|---|---|---|
-| `light` | Sonnet | to check | to check |
-| `standard` | Opus | to check | to check |
+| `light` | Haiku | to check | to check |
+| `standard` | Sonnet | to check | to check |
 | `heavy` | Opus | to check | to check |
 
 ## Asking the user
