@@ -219,7 +219,7 @@ other emoji, no ✅ ⚠️, no circled numbers.
 ### Why
 
 Lead with who reads or uses the output (an analyst, the extraction worker, a customer), then the
-problem with its numbers, per source where the spec has them ("Domino's 15 of 34"). Say why the
+problem with its numbers, per source where the spec has them (for example "source A: 15 of 34"). Say why the
 problem matters downstream ("a wrong number is worse than no table, because the extractor trusts
 it"). End with what is different after the PR. No user-visible effect: say so and give the
 engineering reason.
@@ -278,7 +278,8 @@ Fixed row; the most important one open, the rest in one fold.
 Facts about what merging accepts, highest first: anything that can give a wrong value or a wrong
 behaviour on input we can expect, the accepted risks `review-loop` passes, Left out items that
 matter, a breaking change, one-way steps. Each says why it is accepted and what would make it
-matter ("If VAS-67 shows a minus sign in a table, this needs a fix before EXTRACT uses it"). End
+matter (for example "If the live run shows a minus sign in a table, this needs a fix before the
+extractor uses it"). End
 with the boundary line for everything else.
 
 ### Gaps
@@ -311,8 +312,8 @@ what Ayman does after the merge, with exact commands, and what keeps the ticket 
 ### Folds
 
 - **All scenarios**: one row per scenario, ID and name word for word from the spec, the test
-  name, and ✅ passed only when it ran on the final head, otherwise ⚠️ with the reason. A
-  scenario no ticket covered is a ⚠️ row too.
+  name, and `passed` only when it ran on the final head, otherwise `not run` with the reason. A
+  scenario no ticket covered is a `not run` row too. Words, not emoji, so the emoji rule holds.
 - **Gaps and builder decisions**: as under Gaps.
 - **Checks run**: every check with its result line ("453 passed, 204 subtests passed"), and "not
   run" with the reason for the rest.
