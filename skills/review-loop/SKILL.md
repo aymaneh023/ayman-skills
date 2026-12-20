@@ -1,6 +1,6 @@
 ---
 name: review-loop
-description: Step after a PR is opened, before the user reviews it. Gets the PR through the review bots (Copilot, and Codex when connected) - fix or accept the risk per comment - then has pr-message rewrite the body for the final code and pings the user. Use right after pr-message opens a PR, or when the user asks to handle the bot reviews on a PR.
+description: Step after a PR is opened, before the user reviews it. Gets the PR through the review bots (Copilot, and Codex when connected) - fix or accept the risk per comment - then has pr-message rewrite the body for the final code and pings the user. Also works through review comments from people (a colleague, or the user's own), verified first and shown as a verdict table before anything changes. Use right after pr-message opens a PR, or when the user asks to handle the bot reviews or a person's review comments on a PR.
 ---
 
 # Review loop
@@ -54,6 +54,19 @@ For each comment, first state the **risk** in one sentence: what goes wrong, for
 Base each decision on the code you read, not on how the bot words the comment. A security or data-loss risk, or a wrong value on input we can expect, is never **Accept risk** on your own: make it **Fix** or **Ask**.
 
 Accepted risks go into the PR body as one line each under Risk (section 4), so the user sees them before merging.
+
+## Comments from people
+
+Run this part when the user asks you to handle a person's review ("handle Nassim's comments", "process my comments on PR 91"), when `factory-rebuild` gives it as the goal, or when a bot round ends and `review-status.sh threads <pr> people` still lists open threads. A person's comment carries intent a bot's doesn't, and the reply goes out under the user's name, so two things differ from the bot rounds.
+
+1. **Verify every comment first.** `review-status.sh threads <pr> people` lists the open threads and review summaries. For each, read the code it points at and every file it cites. A reviewer can misread code, as a bot can. Decide with the table in section 3, and for a **Fix**, reproduce the problem with a failing test where the area has tests.
+2. **Show the verdicts before you change anything.** One table: comment (author, file), decision, one-line reason, and the reply you would post. The user's yes covers the fixes and the replies. Comments by the user themselves (the PR author, or what `ayman-pr-file-comment` wrote) are their decisions: they are **Fix**, unless the code shows the comment rests on a misreading. Then say so in the table; don't skip it.
+3. **Fix, then reply.** Fixes go as in step 5 of a round: tests and lint green, commit, push. Replies are at most two plain sentences, written to a temp file:
+   - **Fix**: `Fixed in <short sha>: <what changed, in plain words>.` Then `resolve` the thread.
+   - **Not valid** or **Accept risk**: the concrete reason. Use `reply`, not `resolve`: the person who asked decides whether the answer settles it.
+   - **Ask**: no reply. It goes to the user.
+
+Accepted risks go into the PR body, as in section 4.
 
 ## 4. Rewrite the PR body
 

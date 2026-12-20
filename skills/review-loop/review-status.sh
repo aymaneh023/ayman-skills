@@ -4,13 +4,14 @@
 #
 #   request <pr>                          ask Copilot (and Codex when connected) to review the head commit
 #   wait    <pr> <sha> <since> <reviewers> block until each reviewer is done with <sha> (max 20 min)
-#   threads <pr>                          print open bot threads and bot review summaries, as JSON lines
+#   threads <pr> [people]                 print open bot threads and bot review summaries, as JSON lines;
+#                                         with 'people', the threads and review summaries of people instead
 #   reply   <thread-id> <body-file>       reply on a thread, leave it open
 #   resolve <thread-id> <body-file>       reply on a thread and resolve it
 #   checks  <pr>                          block until the PR checks settle, print the result
 set -euo pipefail
 
-usage() { sed -n '4,10p' "$0"; exit 2; }
+usage() { sed -n '4,11p' "$0"; exit 2; }
 [ $# -ge 2 ] || usage
 cmd="$1"; shift
 
@@ -78,8 +79,14 @@ case "$cmd" in
     ;;
 
   threads)
-    pr="$1"
+    pr="$1"; who="${2:-bots}"
     sha="$(gh pr view "$pr" --json headRefOid -q .headRefOid)"
+    # Bots: only their summaries on the head commit. People: every summary they wrote, on any commit.
+    if [ "$who" = people ]; then
+      match="test(\"$bots\") | not"; on_head="true"
+    else
+      match="test(\"$bots\")"; on_head=".commit_id == \"$sha\""
+    fi
     gh api graphql -F owner="$owner" -F name="$name" -F pr="$pr" -f query='
       query($owner:String!, $name:String!, $pr:Int!) {
         repository(owner:$owner, name:$name) { pullRequest(number:$pr) {
@@ -87,14 +94,14 @@ case "$cmd" in
             comments(first:20) { nodes { author { login } body url } } } } } } }' \
       --jq ".data.repository.pullRequest.reviewThreads.nodes[]
             | select(.isResolved | not)
-            | select(.comments.nodes[0].author.login | test(\"$bots\"))
+            | select(.comments.nodes[0].author.login | $match)
             | {kind: \"thread\", id, path, line, outdated: .isOutdated,
                author: .comments.nodes[0].author.login, url: .comments.nodes[0].url,
                comment: .comments.nodes[0].body,
                replies: [.comments.nodes[1:][] | {author: .author.login, body}]}"
     gh api "repos/$repo/pulls/$pr/reviews" --paginate \
-      --jq ".[] | select((.user.login | test(\"$bots\")) and .commit_id == \"$sha\" and (.body | length) > 0)
-            | {kind: \"summary\", author: .user.login, url: .html_url, body}"
+      --jq ".[] | select((.user.login | $match) and $on_head and (.body | length) > 0)
+            | {kind: \"summary\", author: .user.login, state, url: .html_url, body}"
     ;;
 
   reply|resolve)
