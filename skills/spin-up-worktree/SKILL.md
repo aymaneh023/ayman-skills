@@ -1,6 +1,6 @@
 ---
 name: spin-up-worktree
-description: Make (or reopen) a git worktree, open it as a space in the Herdr app with a fresh Claude Code session, and give that session a starting prompt from the caller. The session starts in the repo's own trusted checkout, so it keeps the approved permissions, then moves into the worktree. Checks that the prompt really landed. Use whenever something needs its own branch and worktree with an agent in it: factory-create, or a direct "spin up an agent on branch X" or "spin up <ticket>". Not tied to Linear. The hc and herdr-app commands are in REFERENCE.md.
+description: Make (or reopen) a git worktree, open it as a space in the Herdr app with a fresh Claude Code session, and give that session a starting prompt from the caller. The session starts in the repo's own trusted checkout, so it keeps the approved permissions, then moves into the worktree. Checks that the prompt really landed. Use whenever something needs its own branch and worktree with an agent in it: factory-create, or a direct "spin up an agent on branch X" or "spin up <ticket>". Not tied to Linear.
 ---
 
 # Spin up a worktree
@@ -33,18 +33,11 @@ ha()  { env -u HC_SESSION -u HC_TERMINAL_SOCKET HERDR_APP_HOME="$HOME/.config/he
 hcx() { env -u HC_SESSION -u HC_TERMINAL_SOCKET hc "$@"; }
 ```
 
-The commands below and in REFERENCE.md are written as `herdr-app` and `hc`; run them as `ha` and `hcx`. `herdr-app: no Herdr window at …` means the app is not open: stop and say so.
+The commands below are written as `herdr-app` and `hc`; run them as `ha` and `hcx`. `herdr-app: no Herdr window at …` means the app is not open: stop and say so.
 
-## Run it in the background
+## Where to run it
 
-When the user runs this skill directly, do not do the steps in this session. Hand them to a background agent, so the user can keep working here:
-
-- Agent tool, `subagent_type: general-purpose`, `model: sonnet`, `description: spin up <ID or branch>`.
-- Prompt: "Read and follow `~/.claude/skills/spin-up-worktree/SKILL.md` (`~` is the home folder), from *Ticket* on, with these inputs: <inputs>. The current repo is `<repo path>`. You cannot ask the user anything. Where the skill says to ask, stop and report the question instead."
-- Tell the user in one line: "Spinning up `<ID>` in the background. I'll tell you when the space is up."
-- When it finishes, relay its result: the outputs, or exactly what stopped it. If it stopped on a question, ask the user, then start it again with the answer as an input.
-
-When `factory-create` calls this skill, do the steps in place. That session has nothing else to do.
+Do the steps in this session: they are about ten short commands, and the questions in them go straight to the user. When the user wants to keep working here meanwhile, hand them to a background agent (`model: sonnet`) told to read this whole file, with your inputs, and to stop and report any question instead of asking. Relay its result, or its question and then its rerun.
 
 ## Before you start
 
@@ -52,7 +45,7 @@ When `factory-create` calls this skill, do the steps in place. That session has 
 - The window and the core must be the same pair: every terminal that `ha ls` shows must also be in `hcx ls`. One is missing: the window and the core do not match. Stop and tell the user what each one showed.
 - Run git from inside the target repo. Not clear which repo: ask.
 - Paths can have spaces (`Company profile agents`). Quote every path.
-- When unsure about a command, run `hc <command> --help`, `herdr-app commands`, or `hc --skill` / `herdr-app --skill`. See [REFERENCE.md](REFERENCE.md).
+- When unsure about a command, run `hc <command> --help` or `herdr-app commands`. The full manuals are what `hc --skill` and `herdr-app --skill` print, always current for the installed version.
 
 ## Inputs
 
