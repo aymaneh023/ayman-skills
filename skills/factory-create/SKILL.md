@@ -22,11 +22,11 @@ Read the triage label names from the repo's `docs/agents/` (written by `/setup-m
 
 ## Ticket mode
 
-A project gets parallel branches. A parent ticket gets **one branch and one worktree**. Its sub-tickets are built on that branch, one after another.
+A project gets parallel branches. A parent ticket gets **one worktree**. Its sub-tickets are built in it one after another, each on its own branch stacked on the one before, so each gets its own PR for review.
 
 - The work is the sub-tickets (Linear `list_issues` with `parentId`). The parent holds the spec. It is never built and needs no label.
 - A ticket without sub-tickets is not a factory. Stop and say so. For one ticket, use `/spin-up-worktree` with a prompt to build it.
-- Branch: `<identifier>-<title in kebab-case>`, lowercase, e.g. `cpe-1613-topics-selection`. The id links the PR in Linear. Never use Linear's `gitBranchName` (`<user>/cpe-…`): the slash breaks the worktree path.
+- Branch: the first sub-ticket's, in `blockedBy` order (then the lower title number): `<its identifier>-<its title in kebab-case>`, lowercase, e.g. `cpe-1614-topic-list`. `factory-start` cuts the later branches. Never a branch named after the parent: Linear links it to the parent and closes the parent when it merges. Never use Linear's `gitBranchName` (`<user>/cpe-…`): the slash breaks the worktree path.
 - Base: `main`, unless the ticket says another base branch.
 
 ## Steps
@@ -37,7 +37,7 @@ Project mode: Linear `get_project` for name, id and URL. Slug: the name in kebab
 
 The URL gives no project (a pasted link often loses its last character): search by name with Linear `list_projects`, `query` = the start of the URL slug (`p5-content-pipeline-4719b…` → `P5`). One match whose URL starts with the pasted one: use it, and tell the user the link was cut short. Several or none: ask.
 
-Ticket mode: Linear `get_issue` for id, title, URL and description. Slug: `<identifier>-<title in kebab-case>`, lowercase, max ~60 characters. Note a base branch if the description names one.
+Ticket mode: Linear `get_issue` for id, title, URL and description. Note a base branch if the description names one. Slug: the first sub-ticket's branch (see *Ticket mode*), max ~60 characters; find that sub-ticket in step 2, from the relations (Linear `get_issue` with `includeRelations: true`).
 
 ### 2. Check every ticket is ready
 
@@ -55,11 +55,11 @@ Never make a worktree for tickets that are not ready, without asking.
 
 Project mode:
 
-> You run the build of Linear project `<project-url>` (`<project-name>`), on branch `<slug>`. Do all git, file and shell work in this worktree. Every ticket is checked `ready-for-agent`. Start now: run the `factory-start` skill yourself, in this session, with `linear_project_url: <project-url>`, `base_branch: <slug>`, `base_worktree_path: <this worktree's path>`, `max_concurrency: 3`. Ask me if I want another concurrency, but do not wait for my answer to start. When I ask for progress, answer from the state file. When it is done, ask me before you push or open a PR into `main`.
+> You run the build of Linear project `<project-url>` (`<project-name>`), on branch `<slug>`. Do all git, file and shell work in this worktree. Every ticket is checked `ready-for-agent`. Start now: run the `factory-start` skill yourself, in this session, with `linear_project_url: <project-url>`, `base_branch: <slug>`, `base_worktree_path: <this worktree's path>`. It takes the number of parallel agents from the guard's cap. When I ask for progress, answer from the state file. When it is done, ask me before you push or open a PR into `main`.
 
 Ticket mode:
 
-> You run the build of Linear ticket `<identifier>` (`<title>`, `<issue-url>`), on branch `<slug>`. Do all git, file and shell work in this worktree, on this one branch. Every sub-ticket is checked `ready-for-agent`. Start now: run the `factory-start` skill yourself, in this session, with `linear_parent_issue: <identifier>`, `base_branch: <slug>`, `base_worktree_path: <this worktree's path>`. It builds the sub-tickets one after another on this branch. When I ask for progress, answer from the state file. When it is done, ask me before you push or open a PR into `<base-ref>`.
+> You run the build of Linear ticket `<identifier>` (`<title>`, `<issue-url>`), starting on branch `<slug>`. Do all git, file and shell work in this worktree. Every sub-ticket is checked `ready-for-agent`. Start now: run the `factory-start` skill yourself, in this session, with `linear_parent_issue: <identifier>`, `base_branch: <slug>`, `base_worktree_path: <this worktree's path>`. It builds the sub-tickets one after another, each on its own stacked branch. When I ask for progress, answer from the state file. When it is done, ask me before you push or open the stacked PRs, the first into `<base-ref>`.
 
 ### 4. Run `spin-up-worktree`
 

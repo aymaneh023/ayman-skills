@@ -14,7 +14,11 @@ Run this in a main session (the pane `factory-create` made). Not in a subagent: 
 - `linear_project_url` **or** `linear_parent_issue`. Exactly one, always named. Never guess it from the branch or path. Missing, or both given: ask.
 - `base_branch`: default `git branch --show-current`.
 - `base_worktree_path`: default `git rev-parse --show-toplevel`.
-- `max_concurrency`: project mode only. Default 3. For 2 tickets, a pool is not needed. For 15, ask if they want more.
+- `max_concurrency`: project mode only. Default and cap: `factory.maxParallelAgents` in `~/.claude/guard/limits.json` (the Performance page in Herdr sets it), 2 when the file or key is missing. Each agent adds a Claude process plus its own tests, type check and linter, and more than two at once has frozen a 16 GB Mac. Read the file when the run starts. A caller who asks for more gets the cap, and you say so. For 2 tickets, a pool is not needed.
+
+## The guard
+
+The `guard` mod refuses tests, builds, type checks, linters and dev servers when memory is low, and stops them when it runs out. Its message says it acts "to protect the machine". Retrying or working around it (another command, a lower worker count, skipping the check) brings back the freeze it prevents. So when a builder's or your own command is refused or stopped by the guard: set that ticket to `parked` with the guard's reason, start no new tickets, and tell the user. They free memory or change a limit on the Performance page, then tell you to go on.
 
 ## Before you start
 
@@ -61,19 +65,24 @@ A ticket is ready to start when every ticket in its `blockedBy` (inside this sco
 
 ## Ticket mode
 
-All work happens on `base_branch` in `base_worktree_path`. No pool, no extra worktrees or branches, no merges, no cleanup. Everything else still applies.
+All work happens in `base_worktree_path`, one sub-ticket after another. Each sub-ticket gets **its own branch and later its own PR**, stacked on the one before, so the user can review each sub-ticket on its own. No pool, no extra worktrees, no merges. Everything else still applies.
 
-1. Get the parent (Linear `get_issue`), its sub-tickets (Linear `list_issues` with `parentId`), and each one's relations and brief (description and comments, see *The brief*). Leave out and report sub-tickets that are not `ready-for-agent`. Move the parent to `In Progress`. Never mark the parent `Done`; the PR closes it.
-2. Sort by `blockedBy`. When there is a choice, take the lower title number.
+Branches and Linear follow from that:
+- A sub-ticket's branch is `<its identifier>-<its title in kebab-case>`, lowercase, max ~60 characters. Never put the parent's id in a branch name, a PR title or a commit, and never write "closes/fixes/resolves <parent>": Linear links the PR to the parent and closes it on merge. "Part of <parent>" is fine.
+- A built sub-ticket stays `In Progress` until its PR is open, then goes to `In Review`. It goes to `Done` only when its PR merges. The parent stays open until the user closes it.
+
+1. Get the parent (Linear `get_issue`), its sub-tickets (Linear `list_issues` with `parentId`), and each one's relations and brief (description and comments, see *The brief*). Leave out and report sub-tickets that are not `ready-for-agent`. Move the parent to `In Progress`.
+2. Sort by `blockedBy`. When there is a choice, take the lower title number. `factory-create` made the worktree on the first one's branch.
 3. For each sub-ticket, one at a time:
    - Check its label again. Changed: park it and everything that waits for it.
+   - Not the first: `git -C "<base_worktree_path>" switch -c <its branch>` from the current HEAD, so it stacks on the sub-ticket before. Save `branch` and `pr_base` (the branch before it; the first one's is `<base-ref>`) in the state file.
    - `start=$(git -C "<base_worktree_path>" rev-parse HEAD)`. Move it to `In Progress`.
    - Start one builder (*Builder prompt*), in `base_worktree_path`. Wait for it. Never two at once: they share the folder.
    - Save its report to its report file, as step 4 of project mode says.
-   - Check it (*Check*). Touched files: `git -C "<base_worktree_path>" diff --name-only --diff-filter=ACMR $start..HEAD`. Fails: `SendMessage` the same builder to fix exactly those errors. Check again. Never go on while it fails.
-   - Post its Build notes (*Build notes*). Move it to `Done`.
-4. Final check (step 6 of project mode).
-5. Report.
+   - Check it (*Check*), with `--base <pr_base>` for the review. Touched files: `git -C "<base_worktree_path>" diff --name-only --diff-filter=ACMR $start..HEAD`. Fails: `SendMessage` the same builder to fix exactly those errors. Check again. Never go on while it fails.
+   - Post its Build notes (*Build notes*). Leave it `In Progress`.
+4. Final check (step 6 of project mode), on the last branch.
+5. Report. On the user's yes, open one PR per sub-ticket, oldest first, each into its `pr_base`. Each PR gets the `pr-message` skill, `review-loop` and an `@codex review` comment. Then move each sub-ticket to `In Review`. Pushing makes Linear move it back to `In Progress`, so check its status after each push and set it again.
 
 ## Project mode
 
@@ -234,7 +243,7 @@ End with:
 - The final check result.
 - Every "For the user" step, with exact commands. A paid live check (a call to a real model or a real service) comes first, with its expected cost and what it proves that the tests do not. Offer to run it in this session before the PR, once the user has logged in (`! gcloud auth login` or the repo's equivalent): the PR waits for its result.
 - Parked or stuck tickets and why, and tickets with another Tool.
-- Next: "Say yes and I push it, open a PR into `main`, and get it through the Copilot and Codex reviews. I ping you when it is ready for you."
+- Next: "Say yes and I push it, open a PR into `main`, and get it through the Copilot and Codex reviews. I ping you when it is ready for you." Ticket mode: "Say yes and I push each sub-ticket's branch and open one stacked PR per sub-ticket, …"
 
 Never push or open a PR without the user's yes. On a yes, write the PR with the `pr-message` skill (load it with the Skill tool), then run `review-loop`. `pr-message` reads the Build notes comments for its Risk, Gaps and Scope sections.
 
@@ -245,6 +254,8 @@ The user says the PR is merged: close the run out, in this order. Check first wi
 1. **Threads.** The merge accepts the risks. Resolve every open thread from `review-loop`: `review-status.sh threads <pr>`, then `review-status.sh resolve <thread-id> <file>` with a one-line reply: "Accepted at merge, see Risk in the PR body." Ask items still open: list them, leave them open.
 2. **Main.** In the repo's main checkout (`git rev-parse --path-format=absolute --git-common-dir` without `/.git`): `git fetch origin --prune`, then `git merge --ff-only origin/main` when it is on `main` with a clean tree. Otherwise say why you skipped it.
 3. **Worktree and branch.** From the main checkout: `git worktree remove "<base_worktree_path>"`, then `git branch -d <base_branch>`. `-d` needs the branch in `main`, so update `main` first. Never `-D` or `--force`. One refuses: leave it and report it. Delete the state file and its report folder.
-4. **Linear.** Every `done` ticket is `Done`. Ticket mode: the parent too (the PR should have closed it).
+4. **Linear.** Every `done` ticket is `Done`. Ticket mode: only the sub-ticket of the merged PR goes to `Done`; never touch the parent. Check that the next PR in the stack now points at `<base-ref>` (GitHub does this when the merged branch is deleted; otherwise `gh pr edit <next> --base <base-ref>`).
+
+Ticket mode closes out one PR at a time. Do steps 3 and 6 (worktree and space) only after the last PR of the stack merges; until then the worktree holds the later branches.
 5. **Report** in one short list: what you resolved, removed and updated, and what you left and why.
 6. **Space.** Last, because it ends this session: close this session's Herdr space. Use the `ha` function from `spin-up-worktree` (*Always talk to the user's own window*). In `ha ls`, find the space whose name starts with a ticket id of this run (`factory-create` names it `<ID> <Short Title>`). Not exactly one: list them and leave the space to the user. One: run `ha do space.close '{"id":"<space id>","confirmed":true}'`.
