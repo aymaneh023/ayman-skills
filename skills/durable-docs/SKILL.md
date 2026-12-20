@@ -1,6 +1,6 @@
 ---
 name: durable-docs
-description: Check a durable document (ARCHITECTURE.md, AGENTS.md, CLAUDE.md, CONTEXT.md, ADRs, docs/architecture, docs/facts, a README, or code comments and docstrings in files that ship) for content that will not last, and propose fixes. It finds plans, timelines, order of work, ticket and session references, meeting dates, to-dos for the user, person-dependent rules, "later we will" plans, overstated status, decisions that conflict with an ADR, and detail that belongs in a linked file. Use it whenever the user says "durable", "is this durable", "clean up the docs", "check ARCHITECTURE.md", "is this doc still up to date", "outdated docs", "progressive disclosure", or asks to review docs before a commit, and also before you yourself write meeting input or session results into one of these files.
+description: Check a durable document (ARCHITECTURE.md, AGENTS.md, CLAUDE.md, CONTEXT.md, ADRs, architecture or facts docs, a README, or code comments and docstrings in files that ship) for content that will not last, and propose fixes: plans, ticket and session references, meeting logs, to-dos for people, status that overstates what was agreed, conflicts with an ADR, and detail that belongs in a linked file. Use it when the user asks whether docs are durable, current or clean, or wants docs reviewed before a commit, and before you write meeting input or session results into one of these files.
 ---
 
 # Durable docs
@@ -46,7 +46,9 @@ For an old file that is mostly stale, do not delete it on your own. Propose one 
 
 ## Report
 
-Keep it short. One table, worst problems first, then one question. Put findings of the same type in one row with all their line numbers, so that 40 small findings become about 15 rows.
+Keep it short. One table, worst problems first. Put findings of the same type in one row with all their line numbers, so that 40 small findings become about 15 rows.
+
+After the table, ask what step 5 requires, one question per turn when there are several. When nothing needs the user's knowledge, ask only which numbers to apply.
 
 An open question about the product that is about later scope ("Types of output, later") is a real open question, not a "later" plan. Keep it.
 
@@ -58,7 +60,6 @@ An open question about the product that is about later scope ("Types of output, 
 | 90 | 2 Ticket/date in heading | "## Happy flow (ticket 03, 2026-10-12)" | "## Happy flow" |
 | 141 | 7 Status | "Polling: Accepted" — the ADR says Proposed, to test | "Proposed, to test" |
 
-Apply all, or which numbers?
 ```
 
 If the file is clean, say so in one line. Do not invent findings to fill the table.
