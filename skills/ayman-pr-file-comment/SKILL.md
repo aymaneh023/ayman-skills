@@ -46,31 +46,22 @@ so "I did X, needed this because Y" rather than "you should know X".
 
 ## Process
 
-1. Read the diff for that specific file (`git diff` / `gh pr diff <number> -- <path>`), not the
+1. Read the diff for that specific file (`git diff <base>...HEAD -- <path>`), not the
    whole PR, so the comment is anchored to what that file actually contains.
 2. Identify the one or two symbols that carry the change, if the file touches several, pick the
    ones a reviewer would actually stop and ask about, not every renamed variable.
-3. Write the paragraph: name the symbol, say what it does, say why, in that order, in natural
-   sentences.
-4. One paragraph per file. If a file's change genuinely needs more than ~3 sentences to explain,
+3. One paragraph per file. If a file's change genuinely needs more than ~3 sentences to explain,
    that is itself worth flagging back to the user rather than padding, it may mean the file is
    doing more than one thing.
 
 ## Rules
 
-- No bold section labels inside the comment itself. The two-part shape (what, then why) is
-  structural, not typographic, it should read as one natural paragraph.
-- Name real symbols (`_last_call_token_buckets`, `_process_message`), never "the relevant
-  function" or "this logic".
 - Don't restate the PR's overall why here, that already lives in the PR body via [[pr-message]].
   This comment's why is scoped to this one file's change.
 - Don't editorialize about quality ("nice clean refactor"): that's review language for someone
   else's PR, not what an author says about his own file.
 
-## Before posting
+## Done when
 
-1. Does it name the actual symbol changed, not a vague description of "the code"?
-2. Is the why in the same flowing paragraph, not split into a separate labelled section?
-3. Any bold "What/Why" headers? Remove them, prose only.
-4. Would a reviewer who can already read the diff learn something from this, or does it just
-   narrate what's visibly in front of them?
+A reviewer who can already read the diff would learn something from the comment, and it does
+more than narrate what is visibly in front of them.
