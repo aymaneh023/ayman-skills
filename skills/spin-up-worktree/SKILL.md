@@ -62,14 +62,12 @@ Do the steps in this session: they are about ten short commands, and the questio
 
 ## Ticket
 
-When the user spins up a Linear ticket directly (`/spin-up-worktree VAS-53` or a ticket URL), do this first. Skip it when `factory-create` calls you: `factory-start` moves the tickets itself.
+When the user spins up a Linear ticket directly (`/spin-up-worktree VAS-53` or a ticket URL), work out the inputs from it first. `factory-create` and `factory-rebuild` do this themselves when they call you.
 
-1. Fetch it: Linear `get_issue`, then Linear `list_comments`. The brief is in the description or in the `triage` comment.
-2. Check it is ready: the `ready-for-agent` label (name from `docs/agents/triage-labels.md`), or a `**Label:** ready-for-agent` line in the description. Not ready: tell the user and ask before you go on.
-3. Take from the brief: `Level` (for `model`), `Tool`. A Tool other than empty or `claude`: tell the user and stop.
-4. Branch: `<identifier>-<title in kebab-case>`, lowercase, max ~60 characters, without a `01 - ` number. Never Linear's `gitBranchName` (the slash breaks the path). Label: `<ID> <2–3 word title>`.
-5. Starting prompt, unless the caller gave one: build the ticket with the `tdd` skill against the brief's test seams; commit on the branch with messages that start with `<ID>:`; done when the Done check passes; do not run "For the user" steps, list them; do not push or open a PR without asking. Add the full ticket description and brief.
-6. Move the ticket to `In Progress` (Linear `save_issue`, `state: "In Progress"`). Do this only after step 6 of *Steps* confirms the prompt landed. A failed spin-up leaves the ticket as it was.
+- The brief is in the description or the `triage` comment (Linear `get_issue`, `list_comments`). It must be `ready-for-agent` (the label name is in `docs/agents/triage-labels.md`); not ready, or a `Tool:` other than empty or `claude`: tell the user and ask.
+- `model` from its `Level:`; `branch` and `label` named as `factory-create` names a ticket's.
+- Starting prompt, unless the caller gave one: build the ticket with the `tdd` skill against the brief's test seams, in commits that start with `<ID>:`, until the Done check passes; list the "For the user" steps instead of running them; ask before pushing or opening a PR. Add the full description and brief.
+- Move the ticket to `In Progress` once step 6 confirms the prompt landed, so a failed spin-up leaves it as it was.
 
 ## Output
 
@@ -77,11 +75,9 @@ Return `space_id`, `tab_id`, `terminal` (the hc address, e.g. `t5`), `worktree_p
 
 ## Rules
 
-1. **Start Claude Code in the repo's main checkout, never in the worktree.** Claude Code ties trust and permissions to the folder it starts in. A new worktree is not trusted yet, so starting there shows a trust dialog. The main checkout is trusted, because the user already works there.
-2. **A launch reply is not proof.** `herdr-app do space.new` says the terminal was made, not that Claude Code read the task. Always do the check in step 6.
-3. **Target by address.** Once you have the terminal address (`t5`), use it for every `hc` command. Never target by name or label.
-4. **Ask, don't guess.** Never reuse, rename or recreate a branch, worktree or space without asking when it is not clear.
-5. **Never answer a dialog yourself** (trust, permission, login). Read the screen and tell the user.
+1. **Target by address.** Once you have the terminal address (`t5`), use it for every `hc` command. Never target by name or label.
+2. **Ask, don't guess.** Never reuse, rename or recreate a branch, worktree or space without asking when it is not clear.
+3. **Never answer a dialog yourself** (trust, permission, login). Read the screen and tell the user.
 
 ## Steps
 
@@ -127,16 +123,7 @@ Existing branch without a folder: `git -C "$repo_root" worktree add "$worktree_p
 
 ### 4. Install dependencies
 
-Run it in the worktree, from this session, in every folder that has a lockfile: the root and each package folder (`find "$worktree_path" -maxdepth 3 \( -name package-lock.json -o -name pnpm-lock.yaml -o -name uv.lock \) -not -path '*/node_modules/*'`). A repo can have both: a root package for repo-wide tools (a linter the code review reads from the root) and its own packages below it. Per folder:
-
-| File | Command |
-|---|---|
-| `uv.lock` | `uv sync --frozen` |
-| `pyproject.toml` without `uv.lock` | `uv sync` |
-| `pnpm-lock.yaml` | `pnpm install --frozen-lockfile` |
-| `package-lock.json` | `npm ci` |
-
-These install exactly what the lockfile says and leave it untouched. One fails because the lockfile is out of date: run the plain install (`uv sync`, `pnpm install`, `npm install`) in that folder instead, and name the folder in the output.
+Run it in the worktree, from this session, in every folder with a lockfile (`uv.lock`, `pnpm-lock.yaml`, `package-lock.json`; `find "$worktree_path" -maxdepth 3 -not -path '*/node_modules/*'`): the root can have its own, for repo-wide tools such as the linter. Use the install that follows the lockfile exactly and leaves it untouched (`uv sync --frozen`, `pnpm install --frozen-lockfile`, `npm ci`); when one fails because the lockfile is out of date, use the plain install in that folder and name the folder in the output.
 
 Then check that the install changed no tracked file: `git -C "$worktree_path" status --short`. A changed lockfile: `git -C "$worktree_path" checkout -- <file>`, so the build starts clean.
 
@@ -156,11 +143,13 @@ Pass the arguments as one JSON object, built with a JSON tool, so quotes and new
 ha do space.new "$(python3 -c 'import json,sys; print(json.dumps({"name": sys.argv[1], "folder": sys.argv[2], "tab": "agent", "argv": ["claude", "--model", sys.argv[3]], "task": sys.argv[4]}))' "<label>" "$repo_root" "<model>" "$task")"
 ```
 
-- `folder` is the main checkout (rule 1), not the worktree.
+- `folder` is the repo's main checkout, not the worktree: Claude Code ties trust and permissions to the folder it starts in, and a new worktree would show a trust dialog. The session moves into the worktree itself, as the task's first line.
 - The reply is `{ "space": ..., "tab": ..., "terminal": "t5" }`. Read the ids from it. Do not predict them. `{ "error": ... }`: tell the user exactly what it said and stop.
 - Reopen with a live space (step 1): send the task with `hcx send <terminal> "<task>"` instead.
 
 ### 6. Check the prompt landed
+
+The reply of `space.new` says the terminal was made, not that Claude Code read the task. This step is the proof.
 
 ```bash
 hcx wait <terminal> --timeout 120
