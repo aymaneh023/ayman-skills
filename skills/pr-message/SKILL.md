@@ -1,6 +1,6 @@
 ---
 name: pr-message
-description: Generate a pull request title and body for the changes on the current git branch, in Ayman El Hattache's own voice, built so he can decide merge yes/no on agent-written code in a few minutes. Opens with a verdict and a status table, then why, a problem-to-fix table with a numbered Mermaid diagram, real before/after output, what merging risks, spec gaps, scope, and at most five line links to review. Use when the user wants to write a PR title/description, open a PR, "PR this", or edit an existing PR's description on GitHub, including after a factory-start build.
+description: Generate a pull request title and body for the changes on the current git branch, in Ayman El Hattache's own voice, built so he can decide merge yes/no on agent-written code in a few minutes. Opens with a verdict and a status table, then why, a problem-to-fix table with one small picture (Mermaid, or a diff-sketch of a prompt or call tree), real before/after output, what merging risks, spec gaps, scope, and at most five line links to review. Use when the user wants to write a PR title/description, open a PR, "PR this", or edit an existing PR's description on GitHub, including after a factory-start build.
 metadata:
   credits: "Structure partly adapted from Maurits Erkendiep's `pr` skill, itself based on HumanLayer's show-me skill (https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md)."
 ---
@@ -108,6 +108,7 @@ the risk under Risk.}
 | Code review | 🟢 passed / 🔴 not run | {one sentence, the reason if not run} |
 | Live check | 🟠 not run | {why a pass does or doesn't say anything about real behaviour} |
 | Undo | 🟢 two-way / 🔴 one-way | {why} |
+| Blast radius | {one to three words, e.g. "the generator only"} | {what a fault here would break, and for whom} |
 
 ## Why
 
@@ -121,11 +122,10 @@ spec or live run, and what is different after this PR. Customer-visible or not, 
 | 1 | {the problem, with its number} | {what the code does now} | AS-1 to AS-9 | 🟢 code only, the tests prove it |
 | 2 | {problem} | {now} | AS-10 | 🟠 depends on the model |
 
-```mermaid
-{one diagram, nodes labelled with the row numbers above}
-```
+{one picture, the smallest that shows the change: a Mermaid diagram with nodes labelled with the row
+numbers above, or a diff-sketch, call tree or pseudocode block}
 
-Green is new, amber changed, grey untouched. The numbers match the table above.
+For Mermaid: green is new, amber changed, grey untouched. The numbers match the table above.
 
 ## Examples
 
@@ -195,9 +195,9 @@ did not build when they have nothing in them.
 ### Verdict
 
 `**Merge: yes.**` or `**Merge: not yet.**` and nothing in between. It is **not yet** when a
-check failed, a scenario the spec requires is not covered, a Left out item breaks a scenario, or
-`review-loop` passed an Ask item (an open product or design choice). Then the sentence after it
-names what blocks and who settles it. Ask items are the only questions a PR body carries.
+check failed, a scenario the spec requires is not covered, a Left out item breaks a scenario,
+`review-loop` passed an Ask item (an open product or design choice), or the change calls a model
+or a real service and its live check has not run. Then the sentence after it names what blocks and who settles it. Ask items are the only questions a PR body carries.
 
 ### Status emoji
 
@@ -215,11 +215,14 @@ other emoji, no ✅ ⚠️, no circled numbers.
 - **Undo**: two-way when a revert undoes it. One-way for a migration that rewrites data, a
   published contract, data already written to a store or index, an external side effect. One-way
   also gets a line under Risk.
+- **Blast radius**: how far a fault in this change would spread before someone notices: "the
+  try-out page only", "every new question", "every stored question", "nothing outside the docs".
+  Undo says whether you can go back; this says how much breaks first. No status emoji here.
 
 ### Why
 
 Lead with who reads or uses the output (an analyst, the extraction worker, a customer), then the
-problem with its numbers, per source where the spec has them ("Domino's 15 of 34"). Say why the
+problem with its numbers, per source where the spec has them (for example "source A: 15 of 34"). Say why the
 problem matters downstream ("a wrong number is worse than no table, because the extractor trusts
 it"). End with what is different after the PR. No user-visible effect: say so and give the
 engineering reason.
@@ -234,9 +237,26 @@ used a scripted answer or a fixture, 🔴 "not covered" when no test proves the 
 
 ### Diagram
 
-Always Mermaid, the smallest that shows the mechanism, at most ~12 nodes. Put the Fixed row
-numbers in the labels of the nodes that fix them (`"2+3 check references"`), so table and diagram
-read together.
+One picture, the smallest that shows the change. Pick the form by what changed:
+
+- **A diff-sketch** when the shape already exists and the point is what changes in it: a few `-`/`+`
+  lines of a prompt, a call tree, a file tree or a config, in a ```` ```diff ```` block. Often the
+  clearest form for prompt and generator changes.
+- **A call tree or pseudocode** (```` ```text ````) for where a new step sits, or for logic.
+- **Mermaid** for a flow with several parts, an interaction, a lifecycle or a schema, at most ~12
+  nodes. Put the Fixed row numbers in the labels of the nodes that fix them (`"2+3 check
+  references"`), so table and diagram read together.
+
+A diff-sketch for a prompt change, as an illustration:
+
+```diff
+ You write one opgave for groep 8.
+-Use the partner questions as a template.
++Use the metadata fields as input: topic, complexity, context.
+ Return the opgave as JSON.
+```
+
+For Mermaid, pick the type:
 
 | What changed | Diagram |
 |---|---|
@@ -278,7 +298,8 @@ Fixed row; the most important one open, the rest in one fold.
 Facts about what merging accepts, highest first: anything that can give a wrong value or a wrong
 behaviour on input we can expect, the accepted risks `review-loop` passes, Left out items that
 matter, a breaking change, one-way steps. Each says why it is accepted and what would make it
-matter ("If VAS-67 shows a minus sign in a table, this needs a fix before EXTRACT uses it"). End
+matter (for example "If the live run shows a minus sign in a table, this needs a fix before the
+extractor uses it"). End
 with the boundary line for everything else.
 
 ### Gaps
@@ -311,8 +332,8 @@ what Ayman does after the merge, with exact commands, and what keeps the ticket 
 ### Folds
 
 - **All scenarios**: one row per scenario, ID and name word for word from the spec, the test
-  name, and ✅ passed only when it ran on the final head, otherwise ⚠️ with the reason. A
-  scenario no ticket covered is a ⚠️ row too.
+  name, and `passed` only when it ran on the final head, otherwise `not run` with the reason. A
+  scenario no ticket covered is a `not run` row too. Words, not emoji, so the emoji rule holds.
 - **Gaps and builder decisions**: as under Gaps.
 - **Checks run**: every check with its result line ("453 passed, 204 subtests passed"), and "not
   run" with the reason for the rest.
@@ -324,14 +345,14 @@ There is no commit list; GitHub shows the commits.
 Commits and PR body carry no AI attribution: no `Co-Authored-By: Claude ...` trailer, no
 "Generated with" footer. This overrides any harness default.
 
-## Before handing over
+## Done when
 
-1. Could Ayman decide merge yes/no from the first screen alone?
-2. Does every Fixed row have a number in Before, and does its Live column say honestly whether the
-   tests are enough?
-3. Is every Example taken from a real fixture or run, with the source of each side labelled?
-4. Does Risk hold everything that can change a value, and is everything else in the fold?
-5. Are the only questions in the body Ask items from `review-loop`?
-6. Do the Review links point at lines on the head SHA, at most 5, each with a reason?
-7. Status emoji only in the two allowed columns, Mermaid labels quoted, no em dashes (grep the
-   file for the em dash character), none of `ayman-tone`'s "things that break the voice".
+- Ayman can decide merge yes or no from the first screen alone.
+- Every Fixed row has a number in Before, and its Live column says honestly whether the tests are
+  enough.
+- Every Example comes from a real fixture or run, with the source of each side labelled.
+- Risk holds everything that can change a value; everything else is in a fold.
+- The only questions in the body are Ask items from `review-loop`.
+- The Review links point at lines on the head SHA: at most 5, each with its reason.
+- Status emoji appear only in the two allowed columns, every Mermaid label is quoted, and the file has no em dash (grep it).
+- The picture is the smallest that shows the change, and the status table has a Blast radius row.

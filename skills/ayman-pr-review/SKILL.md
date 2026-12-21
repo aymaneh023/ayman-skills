@@ -24,6 +24,10 @@ sentences, in plain terms, without over-explaining code they can already see in 
 
 ## Shape
 
+The quoted examples below show register and depth, taken from one real PR. Write fresh
+sentences for the PR in front of you: reuse their structure, not their wording, ticket numbers
+or file names.
+
 1. **Open with why this PR matters right now**, not a restatement of its title. If it's a base
    PR in a stack, say so and say what breaks downstream if it's wrong. If it's standalone, say
    what it's actually for in one line.
@@ -78,9 +82,8 @@ sentences, in plain terms, without over-explaining code they can already see in 
 
 ## Rules specific to review comments
 
-- **No em dashes.** Same as every other Ayman artifact — comma, full stop, or colon instead.
-- **No em dashes, again, because code reviewers reach for them constantly for parenthetical
-  asides** ("the fix here (which touches three files) is..."). Rewrite as two sentences.
+- **Parenthetical asides become their own sentence**: reviewers reach for em dashes and brackets
+  for them ("the fix here (which touches three files) is..."). Write two sentences instead.
 - **Name real files and symbols**, not "the relevant code" or "the logic in question". If a
   claim can be traced to a line, trace it and say where.
 - **Don't praise generically.** "Looks good", "LGTM", "nice work" carry no information here.

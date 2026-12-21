@@ -1,27 +1,27 @@
 # Ticket brief
 
-The brief is the comment `triage` posts on a `ready-for-agent` ticket. Write it as Matt's `triage` AGENT-BRIEF says, and add the parts below. The agent that builds the ticket runs alone in a worktree. If it would have to ask something, the brief is not done.
+The brief is the comment `triage` posts on a `ready-for-agent` ticket. Write it as Matt's `triage` AGENT-BRIEF says, and add the parts below. The agent that builds the ticket runs alone in a worktree, mostly on Sonnet. If it would have to ask something, the brief is not done. What the brief leaves open, the builder fills with its own choice, and in the PR that choice looks decided. So every choice the user cares about (a model, a prompt shape, a name, a limit) is in the brief, or stays an open question that keeps the ticket from `ready-for-agent`. A sharper brief is also what keeps the ticket on a cheaper model.
 
 ## Extra parts
 
-**Test seams.** Where the agent tests from the outside, agreed with the user now (the agent's `tdd` step needs agreed seams and cannot ask). One line each: what the seam catches.
+**Test seams.** Where the agent tests from the outside, agreed with the user now (the agent's `tdd` step needs agreed seams and cannot ask). One line each: the exact interface (module, name, arguments, what it returns) and what the seam catches. Exact, because the hidden acceptance tests call it: a builder that names it differently fails them. A seam names what the test feeds in, and follows the repo's `CODING_STANDARDS.md`. For work around a language model, the seam is the step after the model (a draft as plain input), never the conversation with it.
 
-> - `classify_products(company)` returns groups for a retailer. Catches wrong grouping.
+> - `products.classify_products(company: Company) -> dict[str, list[Product]]`, groups keyed by category. Catches wrong grouping.
 
-**Scenarios.** The scenarios from the spec that this ticket covers (its `Covers:` line), copied word for word with their IDs. They are the goal: the work is done when each one holds. Write the tests for them at the seams below, with the scenario ID in the test name (`test_as_2_products_grouped_by_category`), so the PR can show which test proves which scenario.
+**Scenarios.** The scenarios from the spec that this ticket covers (its `Covers:` line), copied word for word with their IDs. They are the goal: the work is done when each one holds. The builder writes its own tests for them with `tdd`, with the scenario ID in the test name (`test_as_2_products_grouped_by_category`), so the PR can show which test proves which scenario. Separate acceptance tests, written by a QA agent and hidden from the builder (see [acceptance-tests.md](acceptance-tests.md)), decide if they hold.
 
-**Done check.** A command or check the agent can run itself, that passes only when the work is done: the tests for the covered scenarios pass. No paid calls, no deploys.
+**Done check.** A command or check the agent can run itself, that passes only when the work is done: its own tests pass and lint is clean. No paid calls, no deploys. `factory-start` adds the hidden acceptance tests to it at check time; do not name them here.
 
 > - `uv run pytest tests/test_products.py` passes.
 > - `uv run ruff check src/products` is clean.
 
 If the real proof needs a paid run (an eval, a Perplexity call), write that under **For the user** instead. The agent prepares it and does not run it.
 
-**Level.** `light`, `standard` (default) or `heavy`. See [tools.md](tools.md).
+**Level.** `light`, `standard` (default) or `heavy`. See [tools.md](tools.md). The Level follows from how much the builder must judge for itself, so most tickets are `standard`.
 
-- `light`: docs, small config changes, summaries, `/durable-docs`.
-- `standard`: normal code, prompts, queries.
-- `heavy`: new agent logic, a hard prompt redesign, a change across many parts.
+- `light` (Haiku): the brief leaves nothing to judge. Docs, config, summaries, `/durable-docs`, renames, tests for behaviour that already exists, or a change the brief spells out step by step.
+- `standard` (Sonnet): normal code, prompts and queries, with the test seams and the Done check given.
+- `heavy` (Opus): only when, after splitting the ticket and settling more in the brief, it still needs deep judgement, or a mistake would be hard to see or undo: new agent logic with no pattern in the repo to follow, one change across many parts at once, logins and permissions, a migration that rewrites stored data. Write the reason on the line, `Level: heavy, because <reason>`, and agree it with the user.
 
 **Tool.** Leave empty, unless there is a reason to name one (`claude`, `codex`, `copilot`). Example reason: "try this one in Codex".
 
@@ -43,7 +43,7 @@ Covers: AS-2
     Then each product is in the group of its category
 
 ## Test seams
-- `classify_products(company)` returns groups for a retailer.
+- `products.classify_products(company: Company) -> dict[str, list[Product]]`, groups keyed by category. Catches wrong grouping.
 
 ## Done check
 - `uv run pytest tests/test_products.py` passes.
