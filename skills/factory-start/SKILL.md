@@ -62,7 +62,7 @@ Pass an explicit `model` to every agent you start: without one, it takes this se
 
 ## Order
 
-Only `blockedBy` decides order. Read it with Linear `RetrieveEntities`, selecting `relations`. The `01 - ` in a title is a hint for people, not a dependency.
+Only `blockedBy` decides order. Read it with Linear `RetrieveEntities`, selecting `relations`.
 
 A ticket is ready to start when every ticket in its `blockedBy` (inside this scope) is `done` in the state file: merged into the base branch. Linear shows those as `In Review` until the PR merges, so read readiness from the state file, not from Linear.
 
@@ -75,7 +75,7 @@ Branches and Linear follow from that:
 - A built sub-ticket stays `In Progress` until its PR is open, then goes to `In Review`. It goes to `Done` only when its PR merges. The parent stays open until the user closes it.
 
 1. Get the parent and its sub-tickets (Linear `RetrieveEntities`, selecting `subIssues`), and each one's relations and brief (description and comments, see *The brief*). Leave out and report sub-tickets that are not `ready-for-agent`. Move the parent to `In Progress`.
-2. Sort by `blockedBy`. When there is a choice, take the lower title number. `factory-create` made the worktree on the first one's branch.
+2. Sort by `blockedBy`. When there is a choice, take the lower ticket number. `factory-create` made the worktree on the first one's branch.
 3. For each sub-ticket, one at a time:
    - Check its label again. Changed: park it and everything that waits for it.
    - Not the first: `git -C "<base_worktree_path>" switch -c <its branch>` from the current HEAD, so it stacks on the sub-ticket before. Save `branch` and `pr_base` (the branch before it; the first one's is `<base-ref>`) in the state file.
@@ -101,7 +101,7 @@ Write the state to `$(git -C "<base_worktree_path>" rev-parse --git-common-dir)/
   "base_branch": "<base_branch>",
   "issues": {
     "CPE-161": {
-      "title": "01 - Add data model",
+      "title": "Feature: add the data model",
       "blocked_by": [],
       "level": "standard",
       "level_source": "comment",

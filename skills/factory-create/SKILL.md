@@ -26,7 +26,7 @@ A project gets parallel branches. A parent ticket gets **one worktree**. Its sub
 
 - The work is the sub-tickets (Linear `RetrieveEntities` on the parent, selecting `subIssues`). The parent holds the spec. It is never built and needs no label.
 - A ticket without sub-tickets is not a factory. Stop and say so. For one ticket, use `/spin-up-worktree` with a prompt to build it.
-- Branch: the first sub-ticket's, in `blockedBy` order (then the lower title number): `<its identifier>-<its title in kebab-case>`, lowercase, e.g. `cpe-1614-topic-list`. `factory-start` cuts the later branches. Never a branch named after the parent: Linear links it to the parent and closes the parent when it merges. Never use Linear's `gitBranchName` (`<user>/cpe-…`): the slash breaks the worktree path.
+- Branch: the first sub-ticket's, in `blockedBy` order (then the lower ticket number): `<its identifier>-<its title in kebab-case>`, lowercase, e.g. `cpe-1614-topic-list`. `factory-start` cuts the later branches. Never a branch named after the parent: Linear links it to the parent and closes the parent when it merges. Never use Linear's `gitBranchName` (`<user>/cpe-…`): the slash breaks the worktree path.
 - Base: `main`, unless the ticket says another base branch.
 
 ## Steps

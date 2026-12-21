@@ -43,7 +43,7 @@ Find out where the project is now (existing spec? existing tickets? labels?), te
    - The description ends with `Covers: AS-1, AS-3` (the scenario IDs it makes pass, or `Covers: none`). Every scenario is covered by at least one ticket; say so before the pause, or name the uncovered ones.
    - Project mode: the ticket is under the project (`project`). Ticket mode: it is a sub-ticket of the ticket (`parent`).
    - Every real "waits for" goes in as a native Linear `blockedBy` link (`isBlockedBy` in `CreateIssue` and `UpdateIssue`). When unsure if two tickets touch the same files or data, add the link.
-   - Title starts with an order hint: `01 - ...`. It is a hint for people; agents only read `blockedBy`.
+   - Title: `Type: clear technical title`, with the types the repo's `docs/agents/issue-tracker.md` names. No order numbers: the order is in `blockedBy`.
    - No cycle or sprint.
    - Label `needs-triage`.
    - Size each ticket for a `standard` build (Sonnet): one behaviour, behind seams that tests can reach, in a part of the code that already has a pattern to follow. A piece that only fits as `heavy` is usually two or more tickets, or a decision that belongs to the user first. Builders on smaller models cost less, and small tickets are easier for the user to review.
