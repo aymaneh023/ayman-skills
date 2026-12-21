@@ -9,10 +9,13 @@
   },
   "permissions": {
     "allow": [
-      "mcp__claude_ai_Linear__list_issues",
-      "mcp__claude_ai_Linear__list_projects",
-      "mcp__claude_ai_Linear__list_users",
-      "mcp__claude_ai_Linear__save_issue_label"
+      "mcp__claude_ai_Linear__ListIssues",
+      "mcp__claude_ai_Linear__ListProjects",
+      "mcp__claude_ai_Linear__ListUsers",
+      "mcp__claude_ai_Linear__RetrieveEntities",
+      "mcp__claude_ai_Linear__SearchEntities",
+      "mcp__claude_ai_Linear__GetCurrentUser",
+      "mcp__claude_ai_Linear__CreateIssueLabel"
     ],
     "defaultMode": "auto"
   },
