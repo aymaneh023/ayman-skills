@@ -125,7 +125,9 @@ Existing branch without a folder: `git -C "$repo_root" worktree add "$worktree_p
 
 ### 4. Install dependencies
 
-Run it in the worktree, from this session, in every folder with a lockfile (`uv.lock`, `pnpm-lock.yaml`, `package-lock.json`; `find "$worktree_path" -maxdepth 3 -not -path '*/node_modules/*'`): the root can have its own, for repo-wide tools such as the linter. Use the install that follows the lockfile exactly and leaves it untouched (`uv sync --frozen`, `pnpm install --frozen-lockfile`, `npm ci`); when one fails because the lockfile is out of date, use the plain install in that folder and name the folder in the output.
+The root `package.json` has a `setup` script: run `npm run setup` in the worktree and nothing else from this step but the check for changed files below. When it fails because Docker is not running, tell the user.
+
+Otherwise, run the installs in the worktree, from this session, in every folder with a lockfile (`uv.lock`, `pnpm-lock.yaml`, `package-lock.json`; `find "$worktree_path" -maxdepth 3 -not -path '*/node_modules/*'`): the root can have its own, for repo-wide tools such as the linter. Use the install that follows the lockfile exactly and leaves it untouched (`uv sync --frozen`, `pnpm install --frozen-lockfile`, `npm ci`); when one fails because the lockfile is out of date, use the plain install in that folder and name the folder in the output.
 
 Then check that the install changed no tracked file: `git -C "$worktree_path" status --short`. A changed lockfile: `git -C "$worktree_path" checkout -- <file>`, so the build starts clean.
 
