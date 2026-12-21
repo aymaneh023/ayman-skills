@@ -71,7 +71,7 @@ A ticket is ready to start when every ticket in its `blockedBy` (inside this sco
 All work happens in `base_worktree_path`, one sub-ticket after another. Each sub-ticket gets **its own branch and later its own PR**, stacked on the one before, so the user can review each sub-ticket on its own. No pool, no extra worktrees, no merges. Everything else still applies.
 
 Branches and Linear follow from that:
-- A sub-ticket's branch is `<its identifier>-<its title in kebab-case>`, lowercase, max ~60 characters. Never put the parent's id in a branch name, a PR title or a commit, and never write "closes/fixes/resolves <parent>": Linear links the PR to the parent and closes it on merge. "Part of <parent>" is fine.
+- A sub-ticket's branch is `<its identifier>-<short title>` in lowercase kebab-case, without the type word of the title, max ~60 characters. Never put the parent's id in a branch name, a PR title or a commit, and never write "closes/fixes/resolves <parent>": Linear links the PR to the parent and closes it on merge. "Part of <parent>" is fine.
 - A built sub-ticket stays `In Progress` until its PR is open, then goes to `In Review`. It goes to `Done` only when its PR merges. The parent stays open until the user closes it.
 
 1. Get the parent and its sub-tickets (Linear `RetrieveEntities`, selecting `subIssues`), and each one's relations and brief (description and comments, see *The brief*). Leave out and report sub-tickets that are not `ready-for-agent`. Move the parent to `In Progress`.
