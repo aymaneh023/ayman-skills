@@ -19,7 +19,7 @@ One target per run. Run it from inside the repo, with the Herdr app open.
 
 - **A PR** (number or URL): `gh pr view <pr> --json number,url,title,headRefName,baseRefName,state`. The branch is `headRefName`, the base is `baseRefName`. State `MERGED` or `CLOSED`: say so and stop.
 - **A branch**: use it. Find its PR with `gh pr view <branch> --json number,url,title,baseRefName` (there may be none).
-- **A ticket**: the branch is `<identifier>-<title in kebab-case>`, lowercase, as `factory-create` and the one-PR-per-sub-ticket rule name it. Check it exists (`git show-ref`, `git ls-remote --heads origin`).
+- **A ticket**: the branch starts with the lowercase identifier (`<identifier>-<short title>`, as `factory-create` names it). Find it by that start, not by the title: `git branch --all --list '*<identifier>-*'` after a `git fetch`.
 
 The ticket is the Linear id in the branch name, else in the PR title. Get it with Linear `RetrieveEntities`. More than one branch or ticket fits: ask, never pick one.
 
