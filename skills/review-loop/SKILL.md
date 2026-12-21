@@ -78,7 +78,7 @@ Post the body without waiting for a yes: the user asked for it by starting the f
 
 ## 5. Hand over
 
-Record the outcome on the ticket, so it can be compared over time whether tickets get clearer and the builders hold up. Post one Linear comment on the PR's ticket (`save_comment`), headed `## Review outcome`, with one line each:
+Record the outcome on the ticket, so it can be compared over time whether tickets get clearer and the builders hold up. Post one Linear comment on the PR's ticket (Linear `PostComment`), headed `## Review outcome`, with one line each:
 - review rounds, and fixes per kind (wrong value, crash, security or data, regression, standards);
 - accepted risks and Ask items;
 - Gap and Judgement call entries in the ticket's `## Build notes`, when it has them.

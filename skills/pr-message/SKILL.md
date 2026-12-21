@@ -50,12 +50,12 @@ the code before you repeat it.
 
 - Grep the branch name and commit subjects for Linear IDs (`\b[A-Z]{2,5}-\d+\b`). Factory
   branches start with the id and builder commits start with `<ID>:`.
-- Linear `get_issue` each one for the real title and `url` (never hand-build links). For a
+- Linear `RetrieveEntities` each one for the real title and `url` (never hand-build links). For a
   factory build, also get the parent / project, its sub-tickets, each ticket's brief and the
   published spec with its `## Scenarios`. The spec usually also holds the **problem** the work
   started from (a live run, a diagnosis, a bug report, with numbers): that is the Before column
   of Fixed.
-- Factory build: read every `## Build notes` comment (Linear `list_comments`) on the
+- Factory build: read every `## Build notes` comment (Linear `RetrieveEntities`, selecting `comments`) on the
   tickets and the parent. They hold the builders' Decisions (Gap, Assumption, Beyond scope, Left
   out, Judgement call), merge-conflict resolutions and "For the user" steps.
 - No id anywhere: ask. If there really is none, write "No ticket or spec found" under Why.

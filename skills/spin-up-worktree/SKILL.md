@@ -52,12 +52,12 @@ Do the steps in this session: they are about ten short commands, and the questio
 ## Inputs
 
 - `branch`: lowercase kebab-case, no slashes. Required.
-- `label`: the space name, `<LINEAR-ID> <Short Title>`, e.g. `CPE-1619 Bulk Company Export`. Not given: take the Linear id from the branch or request, fetch the issue (Linear `get_issue`), and shorten its title to 2–3 words. No ticket: a 2–3 word summary of the task.
+- `label`: the space name, `<LINEAR-ID> <Short Title>`, e.g. `CPE-1619 Bulk Company Export`. Not given: take the Linear id from the branch or request, fetch the issue (Linear `RetrieveEntities`), and shorten its title to 2–3 words. No ticket: a 2–3 word summary of the task.
 - `base_ref`: the branch to start from, e.g. `main`. Only needed when the branch does not exist yet.
 - `starting_prompt`: the exact text for the new session. The caller writes it.
 - `install_deps`: default yes.
 - `model`: `haiku`, `sonnet` or `opus`. Not given:
-  - A Linear ticket is involved: read the `Level:` in its brief (the `triage` comment, Linear `list_comments`) and map it with [tools.md](../define-work/references/tools.md): `light` → `haiku`, `standard` → `sonnet`, `heavy` → `opus`.
+  - A Linear ticket is involved: read the `Level:` in its brief (the `triage` comment: Linear `RetrieveEntities`, selecting `comments`) and map it with [tools.md](../define-work/references/tools.md): `light` → `haiku`, `standard` → `sonnet`, `heavy` → `opus`.
   - No ticket, or no Level: `sonnet`.
 
   Never leave it empty. An empty model takes the default from `settings.json`, which is `opus`.
@@ -66,7 +66,7 @@ Do the steps in this session: they are about ten short commands, and the questio
 
 When the user spins up a Linear ticket directly (`/spin-up-worktree VAS-53` or a ticket URL), work out the inputs from it first. `factory-create` and `factory-rebuild` do this themselves when they call you.
 
-- The brief is in the description or the `triage` comment (Linear `get_issue`, `list_comments`). It must be `ready-for-agent` (the label name is in `docs/agents/triage-labels.md`); not ready, or a `Tool:` other than empty or `claude`: tell the user and ask.
+- The brief is in the description or the `triage` comment (Linear `RetrieveEntities`, selecting `description` and `comments`). It must be `ready-for-agent` (the label name is in `docs/agents/triage-labels.md`); not ready, or a `Tool:` other than empty or `claude`: tell the user and ask.
 - `model` from its `Level:`; `branch` and `label` named as `factory-create` names a ticket's.
 - Starting prompt, unless the caller gave one: build the ticket with the `tdd` skill against the brief's test seams, in commits that start with `<ID>:`, until the Done check passes; list the "For the user" steps instead of running them; ask before pushing or opening a PR. Add the full description and brief.
 - Move the ticket to `In Progress` once step 6 confirms the prompt landed, so a failed spin-up leaves it as it was.

@@ -23,7 +23,7 @@ This runs in the session that calls it. It makes no worktree and writes no code.
   - **Grill**: load `grilling` and `domain-modeling` with the Skill tool.
   - **Spec, scenarios, split, refine**: `to-spec`, `spec-to-scenarios`, `to-tickets` and `triage` only start when a user types them, so the Skill tool cannot load them. Read `~/.claude/skills/<name>/SKILL.md` in full, and every file it links (for `triage`: `AGENT-BRIEF.md` and `OUT-OF-SCOPE.md`). When it names another skill that the Skill tool can load (`grilling`, `domain-modeling`), load that one with the Skill tool. Then follow it step by step, as if the user had typed it, with the changes this skill gives for that stage.
   - Not found: tell the user which skill is missing from `~/.claude/skills/`, and stop.
-- Labels are real Linear labels, set with Linear `save_issue`, never a `**Label:**` line in the description. A label that does not exist yet: create it first, as `docs/agents/issue-tracker.md` says.
+- Labels are real Linear labels, set with Linear `UpdateIssue`, never a `**Label:**` line in the description. A label that does not exist yet: create it first, as `docs/agents/issue-tracker.md` says.
 - Tool differences (question tool, model names) are in [references/tools.md](references/tools.md).
 
 ## The stages
@@ -41,8 +41,8 @@ Find out where the project is now (existing spec? existing tickets? labels?), te
    **Pause:** show the scenarios per criterion and the verdict. "Scenarios done. Go on to tickets?"
 4. **Split.** Run `to-tickets`. Rules for each ticket:
    - The description ends with `Covers: AS-1, AS-3` (the scenario IDs it makes pass, or `Covers: none`). Every scenario is covered by at least one ticket; say so before the pause, or name the uncovered ones.
-   - Project mode: the ticket is under the project (`projectId`). Ticket mode: it is a sub-ticket of the ticket (`parentId`).
-   - Every real "waits for" goes in as a native Linear `blockedBy` link. When unsure if two tickets touch the same files or data, add the link.
+   - Project mode: the ticket is under the project (`project`). Ticket mode: it is a sub-ticket of the ticket (`parent`).
+   - Every real "waits for" goes in as a native Linear `blockedBy` link (`isBlockedBy` in `CreateIssue` and `UpdateIssue`). When unsure if two tickets touch the same files or data, add the link.
    - Title starts with an order hint: `01 - ...`. It is a hint for people; agents only read `blockedBy`.
    - No cycle or sprint.
    - Label `needs-triage`.
@@ -51,7 +51,7 @@ Find out where the project is now (existing spec? existing tickets? labels?), te
    **Pause:** show the list (title, waits for, one line of what it delivers) and ask which tickets to refine **now**. The others stay `needs-triage`; the user refines them later with `/define-work <ticket>`.
 5. **Refine.** For each chosen ticket, in `blockedBy` order, run `triage` on it. The brief it writes must follow [references/ticket-brief.md](references/ticket-brief.md): derive the **test seams** and the **done check** from the scenarios the ticket covers and agree them with the user here, and set the **level** and (if there is a reason) the **tool**. Aim for a brief Sonnet can build. Before setting the level, list what the builder would still have to judge on its own: each point becomes a question for the user, a sentence in the brief, or a reason to split the ticket. Ask the critical questions here, one at a time; it is cheaper than a builder guessing. `heavy` stays only when that list still holds real judgement after this. One ticket at a time.
    - A ticket that is too big to build in one session: do not force it. Leave it `needs-triage` and say "refine this one with `/define-work <ticket>`".
-   - Outcome `ready-for-agent`, `ready-for-human`, `needs-info` or `wontfix`: as `triage` says. Set it as the real Linear label and remove `needs-triage`, with `addLabels` and `removeLabels` (the `labels` field replaces the whole set and would drop the ticket's other labels). Read the labels in the `save_issue` result. Tell the user about every ticket that does not end `ready-for-agent`.
+   - Outcome `ready-for-agent`, `ready-for-human`, `needs-info` or `wontfix`: as `triage` says. Set it as the real Linear label and remove `needs-triage`, with one `add` and one `remove` entry in the `labels` of `UpdateIssue`. Then read the ticket's labels back to check. Tell the user about every ticket that does not end `ready-for-agent`.
    - A ticket that ends `needs-info`, `ready-for-human` or `wontfix` holds up only the tickets that wait for it, directly or through another ticket (`blockedBy`). Go on refining the others: the build reads only `blockedBy`, so they can still be built.
 
 ## Report

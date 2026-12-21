@@ -21,7 +21,7 @@ One target per run. Run it from inside the repo, with the Herdr app open.
 - **A branch**: use it. Find its PR with `gh pr view <branch> --json number,url,title,baseRefName` (there may be none).
 - **A ticket**: the branch is `<identifier>-<title in kebab-case>`, lowercase, as `factory-create` and the one-PR-per-sub-ticket rule name it. Check it exists (`git show-ref`, `git ls-remote --heads origin`).
 
-The ticket is the Linear id in the branch name, else in the PR title. Get it with Linear `get_issue`. More than one branch or ticket fits: ask, never pick one.
+The ticket is the Linear id in the branch name, else in the PR title. Get it with Linear `RetrieveEntities`. More than one branch or ticket fits: ask, never pick one.
 
 The worktree is the one `git worktree list --porcelain` shows for the branch, else `<repo>.worktrees/<branch>`. `spin-up-worktree` reopens or recreates it.
 
@@ -33,7 +33,7 @@ Never guess the goal from the branch, the commits or the PR title. The old sessi
 
 ## 3. Write the starting prompt
 
-> You resume work on branch `<branch>` in the worktree `<worktree path>`<, the head of PR <pr-url> ("<pr-title>"), into `<base>`>. Its earlier session was closed. Before you change anything, read `git log --oneline <base>..HEAD`, `git diff --stat <base>...HEAD` and the ticket `<ID>` with its comments (Linear `get_issue`, `list_comments`; the `## Build notes` comment holds the earlier decisions).
+> You resume work on branch `<branch>` in the worktree `<worktree path>`<, the head of PR <pr-url> ("<pr-title>"), into `<base>`>. Its earlier session was closed. Before you change anything, read `git log --oneline <base>..HEAD`, `git diff --stat <base>...HEAD` and the ticket `<ID>` with its comments (Linear `RetrieveEntities`, selecting `description` and `comments`; the `## Build notes` comment holds the earlier decisions).
 >
 > The goal, from the user: "<answer from step 2>"
 >
@@ -60,7 +60,7 @@ It fails or finds something unclear (two live spaces, a missing branch): tell th
 
 ## 5. Move the ticket
 
-Once `spin-up-worktree` confirms the prompt landed, move the ticket to `In Progress` (Linear `save_issue`), so a failed spin-up leaves it as it was. Leave its labels alone, and move only the ticket this branch builds, never its parent.
+Once `spin-up-worktree` confirms the prompt landed, move the ticket to `In Progress` (Linear `UpdateIssue`), so a failed spin-up leaves it as it was. Leave its labels alone, and move only the ticket this branch builds, never its parent.
 
 ## 6. Report, then watch
 
