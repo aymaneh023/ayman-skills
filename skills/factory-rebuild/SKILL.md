@@ -1,9 +1,11 @@
 ---
 name: factory-rebuild
-description: Put an agent back on a PR (or branch, or ticket) whose build session was closed. Finds the branch, its worktree and its Linear ticket, asks the user what the new session must do (a review comment, a CI failure, the user's picks for a paid try-out), and opens a fresh Claude Code session on that worktree in the Herdr app via spin-up-worktree, with that goal. The session works the branch test-first, runs the repo's checks, and asks before it pushes. Use when the user says "factory-rebuild <pr>", "put an agent back on PR 91", or a PR needs work after its factory session was closed. One target per run.
+description: Put a fresh agent back on a PR, branch or ticket whose build session was closed, with a goal the user gives. Use when the user says "factory-rebuild <pr>" or "put an agent back on PR 91".
 metadata:
   author: Maurits Erkendiep (valona-workflows); adapted by Ayman El Hattache
 ---
+
+> Before you start, read `~/.config/valona-workflows/machine.md` if it exists. It answers this machine's folders, tools and commands; where it differs from this file, it wins.
 
 # Rebuild factory
 
@@ -37,11 +39,13 @@ Never guess the goal from the branch, the commits or the PR title. The old sessi
 >
 > The goal, from the user: "<answer from step 2>"
 >
+> <Only when the goal is review comments: "Run the `review-loop` skill on the PR. It checks each comment and shows me the verdicts before it changes or answers anything.">
+>
 > Work in this worktree only. Use the `tdd` skill for every code change: a red test first, committed before the code. Commit in small commits that start with `<ID>:`. Never amend or force-push.
 >
 > Done when the goal is met and the repo's checks pass on the touched packages: the lint, type and test commands from `AGENTS.md` (and `CODING_STANDARDS.md` when the repo has one). Do not run paid calls, evals or deploys; list them with exact commands.
 >
-> Then report: what you changed and why, the check output, and the steps for the user. Ask me before you push. After my yes: push, comment `@codex review` on the PR, reply in the threads you fixed with the commit, and update the PR body with the `pr-message` skill if what the PR does changed. Move `<ID>` back to `In Review` in Linear: pushing moves it to In Progress.
+> Then report: what you changed and why, the check output, and the steps for the user. Ask me before you push. After my yes: push, and update the PR body with the `pr-message` skill if what the PR does changed. Move `<ID>` back to `In Review` in Linear: pushing moves it to In Progress.
 
 Leave out the PR parts when there is no PR; then ask before opening one.
 
@@ -64,7 +68,7 @@ Once `spin-up-worktree` confirms the prompt landed, move the ticket to `In Progr
 
 ## 6. Report, then watch
 
-Tell the user: branch, worktree, PR, ticket (now In Progress), the space name and terminal, and the goal. Then watch the session as `factory-create` step 5 says: a background `hcx wait` loop, read the screen when it stops, check the branch yourself before you relay a report, and relay the user's answers with `hcx send`.
+Tell the user: branch, worktree, PR, ticket (now In Progress), the space name and terminal, and the goal. Then watch the session as `factory-create` step 5 says: a background `hcx wait`, read the screen when it stops, check the branch yourself before you relay a report, and relay the user's answers with `hcx send`.
 
 ## Rules
 

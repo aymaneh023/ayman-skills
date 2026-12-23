@@ -19,7 +19,7 @@ If the real proof needs a paid run (an eval, a Perplexity call), write that unde
 
 **Level.** `light`, `standard` (default) or `heavy`. See [tools.md](tools.md). The Level follows from how much the builder must judge for itself, so most tickets are `standard`.
 
-- `light` (Haiku): the brief leaves nothing to judge. Docs, config, summaries, `/durable-docs`, renames, tests for behaviour that already exists, or a change the brief spells out step by step.
+- `light` (Haiku): the brief leaves nothing to judge. Docs, config, summaries, renames, tests for behaviour that already exists, or a change the brief spells out step by step.
 - `standard` (Sonnet): normal code, prompts and queries, with the test seams and the Done check given.
 - `heavy` (Opus): only when, after splitting the ticket and settling more in the brief, it still needs deep judgement, or a mistake would be hard to see or undo: new agent logic with no pattern in the repo to follow, one change across many parts at once, logins and permissions, a migration that rewrites stored data. Write the reason on the line, `Level: heavy, because <reason>`, and agree it with the user.
 

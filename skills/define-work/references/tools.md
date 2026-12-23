@@ -8,7 +8,7 @@ The skills work in Claude Code, Codex and Copilot CLI. Only the parts below diff
 |---|---|---|---|
 | `light` | Haiku | to check | to check |
 | `standard` | Sonnet | to check | to check |
-| `heavy` | Opus | to check | to check |
+| `heavy` | Opus, only with a reason on the `Level:` line, else Sonnet | to check | to check |
 
 ## Asking the user
 

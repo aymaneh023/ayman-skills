@@ -1,6 +1,6 @@
 ---
 name: factory-start
-description: Build every ready ticket of one Linear project (or, in ticket mode, every sub-ticket of one parent ticket, one after another on one branch). Each ticket gets a background Claude Code agent that builds it with /tdd. Project mode runs a small pool in separate worktrees, ordered by `blockedBy`, checks each result and merges it into the base branch one at a time, then cleans up. Runs in the session factory-create starts in a worktree pane. Never inside a subagent.
+description: Build every ready ticket of one Linear project, or every sub-ticket of one parent ticket, with a background agent per ticket, and check each result. Runs in the worktree session that factory-create starts, never inside a subagent.
 ---
 
 > Before you start, read `~/.config/valona-workflows/machine.md` if it exists. It answers this machine's folders, tools and commands; where it differs from this file, it wins.
@@ -15,16 +15,17 @@ Run this in a main session (the pane `factory-create` made). Not in a subagent: 
 
 - `linear_project_url` **or** `linear_parent_issue`. Exactly one, always named by the caller: a branch or path can match more than one target. Missing, or both given: ask.
 - `base_branch`: default `git branch --show-current`.
+- `base_ref`: the branch the work goes into. Default `main`.
 - `base_worktree_path`: default `git rev-parse --show-toplevel`.
 - `max_concurrency`: project mode only. Default and cap: `factory.maxParallelAgents` in `~/.claude/guard/limits.json` (the Performance page in Herdr sets it), 2 when the file or key is missing. Each agent adds a Claude process plus its own tests, type check and linter, and more than two at once has frozen a 16 GB machine. Read the file when the run starts. A caller who asks for more gets the cap, and you say so. For 2 tickets, a pool is not needed.
 
 ## The guard
 
-The `guard` mod refuses tests, builds, type checks, linters and dev servers when memory is low, and stops them when it runs out. Its message says it acts "to protect the machine". Retrying or working around it (another command, a lower worker count, skipping the check) brings back the freeze it prevents. So when a builder's or your own command is refused or stopped by the guard: set that ticket to `parked` with the guard's reason, start no new tickets, and tell the user. They free memory or change a limit on the Performance page, then tell you to go on.
+When the `guard` mod is switched on, it refuses tests, builds, type checks, linters and dev servers when memory is low, and stops them when it runs out. Its message says it acts "to protect the machine". Retrying or working around it (another command, a lower worker count, skipping the check) brings back the freeze it prevents. So when a builder's or your own command is refused or stopped by the guard: set that ticket to `parked` with the guard's reason, start no new tickets, and tell the user. They free memory or change a limit on the Performance page, then tell you to go on.
 
 ## Before you start
 
-- Read the triage label names from the repo's `docs/agents/`. Below, `ready-for-agent` means the repo's name for that label. A ticket counts as ready when it has the label, or when its description has a `**Label:** ready-for-agent` line.
+- Read the triage label names from the repo's `AGENTS.md` (or its `docs/agents/`); when it names none, use the defaults in the global `CLAUDE.md`. Below, `ready-for-agent` means the repo's name for that label. A ticket counts as ready when it has the label, or when its description has a `**Label:** ready-for-agent` line.
 - The brief is in the ticket description or in the `triage` comment. Read both, for every ticket: get each one with Linear `RetrieveEntities`, selecting `description` and `comments`, even when the description already looks like a brief. `triage` writes its brief, with `Level:` and `Tool:` at the end, as a comment.
 - Read the repo's lint, type and test commands from `AGENTS.md`, `CLAUDE.md` or `docs/agents/`. They win over the defaults under *Check*.
 - Paths have spaces. Quote every path.
@@ -78,14 +79,14 @@ Branches and Linear follow from that:
 2. Sort by `blockedBy`. When there is a choice, take the lower ticket number. `factory-create` made the worktree on the first one's branch.
 3. For each sub-ticket, one at a time:
    - Check its label again. Changed: park it and everything that waits for it.
-   - Not the first: `git -C "<base_worktree_path>" switch -c <its branch>` from the current HEAD, so it stacks on the sub-ticket before. Save `branch` and `pr_base` (the branch before it; the first one's is `<base-ref>`) in the state file.
+   - Not the first: `git -C "<base_worktree_path>" switch -c <its branch>` from the current HEAD, so it stacks on the sub-ticket before. Save `branch` and `pr_base` (the branch before it; the first one's is `<base_ref>`) in the state file.
    - `start=$(git -C "<base_worktree_path>" rev-parse HEAD)`. Move it to `In Progress`.
    - Start one builder (*Builder prompt*), in `base_worktree_path`. Wait for it. Never two at once: they share the folder.
    - Save its report to its report file, as step 4 of project mode says.
    - Check it (*Check*), with `--base <pr_base>` for the review. Touched files: `git -C "<base_worktree_path>" diff --name-only --diff-filter=ACMR $start..HEAD`. Fails: `SendMessage` the same builder to fix exactly those errors. Check again. Go on to the next sub-ticket only when the check passes: the next branch starts from this one, so a failure left here is inherited by every later PR.
    - Post its Build notes (*Build notes*). Leave it `In Progress`.
 4. Final check (step 6 of project mode), on the last branch.
-5. Report. On the user's yes, open one PR per sub-ticket, oldest first, each into its `pr_base`. Each PR gets the `pr-message` skill, `review-loop` and an `@codex review` comment. Then move each sub-ticket to `In Review`. Pushing makes Linear move it back to `In Progress`, so check its status after each push and set it again.
+5. Report. On the user's yes, for each sub-ticket, oldest first: `git switch` to its branch, load `pr-message` with its `pr_base` as the base, then run `review-loop`. When `review-loop` commits a fix, merge that branch into each later branch of the stack, in order, before you open the next PR. Then move the sub-ticket to `In Review`. Pushing makes Linear move it back to `In Progress`, so check its status after each push and set it again.
 
 ## Project mode
 
@@ -150,7 +151,7 @@ Check the ticket in its own worktree (*Check*). Touched files: `git -C "$sub_pat
   git -C "<base_worktree_path>" merge --no-ff "<base_branch>-<id>" -m "<ID>: <title>"
   ```
   A conflict: `git merge --abort`. Start a fixer in the ticket's worktree to rebase on the current `base_branch`. Check and merge again. The rebase keeps what both sides need; dropping one side loses a ticket's work.
-- Merged: post its Build notes (*Build notes*), then move it to `In Review` in Linear: it goes to `Done` only when the PR into `main` merges (*After the merge*). `state: done`. Keep the worktree and branch until the end.
+- Merged: post its Build notes (*Build notes*), then move it to `In Review` in Linear: it goes to `Done` only when the PR into `<base_ref>` merges (*After the merge*). `state: done`. Keep the worktree and branch until the end.
 
 Then back to step 2: start what is now ready, before you wait again.
 
@@ -160,7 +161,7 @@ Nothing `running`, nothing ready, but not all `done` or `parked`: stop. Report w
 
 ### 6. Final check
 
-When all are `done` or `parked`: check the whole branch. Touched files: `git -C "<base_worktree_path>" diff --name-only --diff-filter=ACMR main...<base_branch>`. Run every merged ticket's Done check again. This finds two clean tickets that break together. Fails: start a fixer in `base_worktree_path` (model rule applies). Repeat until clean.
+When all are `done` or `parked`: check the whole branch. Touched files: `git -C "<base_worktree_path>" diff --name-only --diff-filter=ACMR "origin/<base_ref>...<base_branch>"`. Run every merged ticket's Done check again. This finds two clean tickets that break together. Fails: start a fixer in `base_worktree_path` (model rule applies). Repeat until clean.
 
 ### 7. Clean up
 
@@ -211,7 +212,7 @@ Then the deterministic review (Per Hassle's multi-code-review: offline analyzers
 node <review server clone>/scripts/mcr.mjs review "<worktree path>" --base "<base_branch>"
 ```
 
-machine.md gives the exact command for this machine. On Windows it needs a path hook in front, `NODE_OPTIONS="--import=file:///<home>/.claude/hooks/mcr-winpath.mjs"`, which turns `C:\` paths into `/c/` paths for the Docker gateway.
+machine.md gives the exact command for this machine.
 
 - Exit 0: passed.
 - Exit 1: blocking findings. They count as a failed check: send them to the builder to fix. A finding the builder thinks is wrong goes to the user under Build notes, so the user decides.
@@ -221,7 +222,7 @@ Two things to read in the review output, whatever the exit code:
 - **Many findings from one rule** usually mean the analyzer is misconfigured for this repo, not that the code has many bugs (for example, an unused-code analyzer with no entry points reports every test file as unused). Check one finding against the code. If it is wrong, the builder gets nothing to fix: it is not a failed check. Put it under "For the user" in the Build notes, with the analyzer config that would fix it.
 - **A partial review**: a note says the model reviewers skipped files (over the prompt budget) or did not finish (out of time). Read the diff of those files yourself for correctness and tests, and write "review partial: <files>" in the Build notes.
 
-For the whole-branch check, use `--base main` on `base_worktree_path`.
+For the whole-branch check, use `--base <base_ref>` on `base_worktree_path`.
 
 Then **test first**: every code change must have a test seen red before it. Read the ticket's commits oldest first (`git -C "<worktree path>" log --reverse --name-only <start>..HEAD`, where `<start>` is `<base_branch>` in project mode and the saved `start` in ticket mode). Each commit that changes a source file must change a test file itself, or come after a commit that does. A source commit with no test before it fails the check: `SendMessage` the builder to add the missing test, red first. The order of the commits is the proof; the builder saw each test red while it built.
 
@@ -246,7 +247,7 @@ End with:
 - The final check result.
 - Every "For the user" step, with exact commands. A paid live check (a call to a real model or a real service) comes first, with its expected cost and what it proves that the tests do not. Offer to run it in this session before the PR, once the user has logged in (`! gcloud auth login` or the repo's equivalent): the PR waits for its result.
 - Parked or stuck tickets and why, and tickets with another Tool.
-- Next: "Say yes and I push it, open a PR into `main`, and get it through the Copilot and Codex reviews. I ping you when it is ready for you." Ticket mode: "Say yes and I push each sub-ticket's branch and open one stacked PR per sub-ticket, …"
+- Next: "Say yes and I push it, open a PR into `<base_ref>`, and get it through the Copilot and Codex reviews. I ping you when it is ready for you." Ticket mode: "Say yes and I push each sub-ticket's branch and open one stacked PR per sub-ticket, …"
 
 Never push or open a PR without the user's yes. On a yes, write the PR with the `pr-message` skill (load it with the Skill tool), then run `review-loop`. `pr-message` reads the Build notes comments for its Risk, Gaps and Scope sections.
 
@@ -254,11 +255,11 @@ Never push or open a PR without the user's yes. On a yes, write the PR with the 
 
 The user says the PR is merged: close the run out, in this order. Check first with `gh pr view <pr> --json state,mergedAt`: anything but `MERGED` → say so and stop.
 
-1. **Threads.** The merge accepts the risks. Resolve every open thread from `review-loop`: `review-status.sh threads <pr>`, then `review-status.sh resolve <thread-id> <file>` with a one-line reply: "Accepted at merge, see Risk in the PR body." Ask items still open: list them, leave them open.
-2. **Main.** In the repo's main checkout (`git rev-parse --path-format=absolute --git-common-dir` without `/.git`): `git fetch origin --prune`, then `git merge --ff-only origin/main` when it is on `main` with a clean tree. Otherwise say why you skipped it.
-3. **Worktree and branch.** From the main checkout: `git worktree remove "<base_worktree_path>"`, then `git branch -d <base_branch>`. `-d` needs the branch in `main`, so update `main` first. Use no `-D` or `--force`: a refusal means unmerged work the user decides on. Leave the one that refuses and report it. Delete the state file and its report folder.
-4. **Linear.** Every `done` ticket of the merged PR goes from `In Review` to `Done`. Ticket mode: only the sub-ticket of the merged PR goes to `Done`; never touch the parent. Check that the next PR in the stack now points at `<base-ref>` (GitHub does this when the merged branch is deleted; otherwise `gh pr edit <next> --base <base-ref>`).
-
 Ticket mode closes out one PR at a time. Do steps 3 and 6 (worktree and space) only after the last PR of the stack merges; until then the worktree holds the later branches.
+
+1. **Threads.** The merge accepts the risks. Resolve every open thread from `review-loop`: `review-status.sh threads <pr>`, then `review-status.sh resolve <thread-id> <file>` with a one-line reply: "Accepted at merge, see Risk in the PR body." Ask items still open: list them, leave them open.
+2. **Base.** In the repo's main checkout (`git rev-parse --path-format=absolute --git-common-dir` without `/.git`): `git fetch origin --prune`, then `git merge --ff-only origin/<base_ref>` when it is on `<base_ref>` with a clean tree. Otherwise say why you skipped it.
+3. **Worktree and branch.** From the main checkout: `git worktree remove "<base_worktree_path>"`, then `git branch -d <base_branch>`. `-d` needs the branch in `<base_ref>`, so do step 2 first. Use no `-D` or `--force`: a refusal means unmerged work the user decides on. Leave the one that refuses and report it. Delete the state file and its report folder.
+4. **Linear.** Every `done` ticket of the merged PR goes from `In Review` to `Done`. Ticket mode: only the sub-ticket of the merged PR goes to `Done`; never touch the parent. Check that the next PR in the stack now points at `<base_ref>` (GitHub does this when the merged branch is deleted; otherwise `gh pr edit <next> --base <base_ref>`).
 5. **Report** in one short list: what you resolved, removed and updated, and what you left and why.
 6. **Space.** Last, because it ends this session: close this session's Herdr space. Use the `ha` function from `spin-up-worktree` (*Always talk to the user's own window*). In `ha ls`, find the space whose name starts with a ticket id of this run (`factory-create` names it `<ID> <Short Title>`). Not exactly one: list them and leave the space to the user. One: run `ha do space.close '{"id":"<space id>","confirmed":true}'`.

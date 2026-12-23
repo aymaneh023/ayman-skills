@@ -1,6 +1,6 @@
 ---
 name: pr-message
-description: Generate a pull request title and body for the changes on the current git branch, in Ayman El Hattache's own voice, built so he can decide merge yes/no on agent-written code in a few minutes. Opens with a verdict and a status table, then why, a problem-to-fix table with one small picture (Mermaid, or a diff-sketch of a prompt or call tree), real before/after output, what merging risks, spec gaps, scope, and at most five line links to review. Use when the user wants to write a PR title/description, open a PR, "PR this", or edit an existing PR's description on GitHub, including after a factory-start build.
+description: Write the title and body of a pull request in Ayman's voice, so he can decide merge yes or no in a few minutes, and post it. Use when the user wants to open a PR, says "PR this", or wants to edit an existing PR description, including after a factory-start build.
 metadata:
   credits: "Structure partly adapted from Maurits Erkendiep's `pr` skill, itself based on HumanLayer's show-me skill (https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md)."
 ---
@@ -193,167 +193,20 @@ did not build when they have nothing in them.
 
 ## Section rules
 
-### Verdict
-
-`**Merge: yes.**` or `**Merge: not yet.**` and nothing in between. It is **not yet** when a
-check failed, a scenario the spec requires is not covered, a Left out item breaks a scenario,
-`review-loop` passed an Ask item (an open product or design choice), or the change calls a model
-or a real service and its live check has not run. Then the sentence after it names what blocks and who settles it. Ask items are the only questions a PR body carries.
-
-### Status emoji
-
-🟢 🟠 🔴 appear only in the State column of the status table and the Live column of Fixed. No
-other emoji, no ✅ ⚠️, no circled numbers.
-
-### Status table
-
-- **Scenarios**: 🟢 only when every scenario's test ran on the final head commit. Otherwise 🟠 with
-  how many and why.
-- **Code review**: the multi-code-review result from the factory or a run of your own. Exit 2 or
-  not run is 🔴 with the reason.
-- **Live check**: did the change run against the real model, real data or the real service? For
-  LLM and data work a test with a scripted answer proves the code, not the behaviour, so say which.
-- **Undo**: two-way when a revert undoes it. One-way for a migration that rewrites data, a
-  published contract, data already written to a store or index, an external side effect. One-way
-  also gets a line under Risk.
-- **Blast radius**: how far a fault in this change would spread before someone notices: "the
-  try-out page only", "every new question", "every stored question", "nothing outside the docs".
-  Undo says whether you can go back; this says how much breaks first. No status emoji here.
-
-### Why
-
-Lead with who reads or uses the output (an analyst, the extraction worker, a customer), then the
-problem with its numbers, per source where the spec has them (for example "source A: 15 of 34"). Say why the
-problem matters downstream ("a wrong number is worse than no table, because the extractor trusts
-it"). End with what is different after the PR. No user-visible effect: say so and give the
-engineering reason.
-
-### Fixed
-
-One row per problem, at most ~6. A problem is what was wrong or missing before, in the spec's own
-numbers, not a file or a commit. A new feature's Before is what could not be done. **Live** says
-whether the tests are enough: 🟢 "code only, the tests prove it" when the behaviour is fully
-deterministic, 🟠 "depends on the model" (or on real data, or the real service) when a passing test
-used a scripted answer or a fixture, 🔴 "not covered" when no test proves the row.
-
-### Diagram
-
-One picture, the smallest that shows the change. Pick the form by what changed:
-
-- **A diff-sketch** when the shape already exists and the point is what changes in it: a few `-`/`+`
-  lines of a prompt, a call tree, a file tree or a config, in a ```` ```diff ```` block. Often the
-  clearest form for prompt and generator changes.
-- **A call tree or pseudocode** (```` ```text ````) for where a new step sits, or for logic.
-- **Mermaid** for a flow with several parts, an interaction, a lifecycle or a schema, at most ~12
-  nodes. Put the Fixed row numbers in the labels of the nodes that fix them (`"2+3 check
-  references"`), so table and diagram read together.
-
-A diff-sketch for a prompt change, as an illustration:
-
-```diff
- You write one opgave for groep 8.
--Use the partner questions as a template.
-+Use the metadata fields as input: topic, complexity, context.
- Return the opgave as JSON.
-```
-
-For Mermaid, pick the type:
-
-| What changed | Diagram |
-|---|---|
-| Data or module flow, a pipeline | `flowchart LR` |
-| A runtime interaction (agent loop, tool call, LLM call) | `sequenceDiagram` |
-| A lifecycle or status | `stateDiagram-v2` |
-| A schema or migration | `erDiagram` |
-
-```mermaid
-flowchart LR
-  A["API handler"] --> B["1 run_agent_loop"]:::changed
-  B --> C["2 context_guard"]:::new
-  B --> D["Anthropic API"]
-  classDef new fill:#1a7f37,color:#fff,stroke:#1a7f37
-  classDef changed fill:#9a6700,color:#fff,stroke:#9a6700
-  classDef untouched fill:#6e7781,color:#fff,stroke:#6e7781
-  class A,D untouched
-```
-
-Quote every label and keep node ids plain letters, so punctuation can't break the parse.
-
-### Examples
-
-This is the main visual: what the output looks like, not what the code says. One example per
-Fixed row; the most important one open, the rest in one fold.
-
-- Take the input from a real test fixture or a real run, and show it first as a ```` ```text ````
-  block.
-- Show output as the reader would see it. GitHub renders HTML, so a table output goes in as a
-  real `<table>`, before and after. Text output goes in a ```` ```diff ```` block (`-` before,
-  `+` after). JSON goes in a `diff` of the changed keys.
-- Label where each side comes from: "the output of the test with a scripted answer", "run on
-  `main`", "as described in the run log (not rerun on `main`)". A before you did not run is
-  labelled as such, never presented as output.
-- Screenshots only for a visual change, fictional data only, after asking.
-
-### Risk
-
-Facts about what merging accepts, highest first: anything that can give a wrong value or a wrong
-behaviour on input we can expect, the accepted risks `review-loop` passes, Left out items that
-matter, a breaking change, one-way steps. Each says why it is accepted and what would make it
-matter (for example "If the live run shows a minus sign in a table, this needs a fix before the
-extractor uses it"). End
-with the boundary line for everything else.
-
-### Gaps
-
-From the build notes' **Gap** entries plus anything you see in the diff that the spec did not
-settle. Give the count, say whether any can change a value (that one moves up to Risk), and say
-which spec they go back into, so the next `define-work` round starts from them. The entries
-themselves go in the fold, grouped by kind (gaps, assumptions, judgement calls), each tagged with
-ticket and file.
-
-### Scope
-
-The **Beyond scope** entries plus what you see in the diff outside the tickets: refactors,
-changed return contracts, touched shared files, duplicated fixes from another branch (with the
-conflict to expect). Each line says why it was needed, or plainly that no scenario needed it.
-
-### Review
-
-At most 5 entries, riskiest first. Each is a permalink on the head SHA with a line range
-(`https://github.com/<owner>/<repo>/blob/<sha>/<path>#L139-L284`; find lines with `grep -n`) and
-the reason it deserves a close read: value integrity, prompts and model calls, cost-relevant
-loops, data writes, error handling around external calls, code where a builder filled a gap. One
-closing line on what is fine to skim.
-
-### Next
-
-The "For the user" steps from the factory report (paid calls, evals, deploys, live checks), as
-what Ayman does after the merge, with exact commands, and what keeps the ticket open.
-
-### Folds
-
-- **All scenarios**: one row per scenario, ID and name word for word from the spec, the test
-  name, and `passed` only when it ran on the final head, otherwise `not run` with the reason. A
-  scenario no ticket covered is a `not run` row too. Words, not emoji, so the emoji rule holds.
-- **Gaps and builder decisions**: as under Gaps.
-- **Checks run**: every check with its result line ("453 passed, 204 subtests passed"), and "not
-  run" with the reason for the rest.
-
-There is no commit list; GitHub shows the commits.
+- **Verdict**: `Merge: yes` or `Merge: not yet`, nothing in between. It is **not yet** when a check failed, a required scenario is not covered, a Left out item breaks a scenario, `review-loop` passed an Ask item, or the change calls a model or real service and its live check has not run. Say what blocks and who settles it. Ask items are the only questions in a body.
+- **Status table**: Scenarios are 🟢 only when every test ran on the final head commit. Code review is 🔴, with the reason, when it did not run. Live check: a test on scripted or fixed input proves the code, not the behaviour, so say which it was. Undo is one-way for a migration that rewrites data, a published contract, or an outside side effect; that also gets a line under Risk. Blast radius says how far a fault spreads before someone notices.
+- **Emoji** 🟢 🟠 🔴 only in the State column and the Live column of Fixed. No others.
+- **Why**: start with who uses the output, then the problem with its numbers and why it matters further on, then what is different now. No visible effect: say so and give the engineering reason.
+- **Fixed**: one row per problem, at most about 6, in the spec's own numbers. A problem is what was wrong or missing, not a file or a commit. Live: 🟢 the tests prove it, 🟠 depends on the model or real data, 🔴 no test covers it.
+- **Picture**: one, the smallest that shows the change. A `diff` sketch for a changed prompt, tree or config; a call tree or pseudocode for logic; Mermaid for a flow with several parts, at most about 12 nodes, with the Fixed row numbers in the labels. Quote every Mermaid label.
+- **Examples**: input from a real fixture or run, then the output as the reader sees it (an HTML table, or a `diff` for text and JSON). Label where each side comes from. A before you did not run is never presented as output. Screenshots only for a visual change, with made-up data, after asking.
+- **Risk**: what merging accepts, highest first, each with why it is acceptable and what would make it matter. Anything that can change a value belongs here.
+- **Gaps**: how many choices the spec left open, whether any can change a value, and which spec they go back into. The entries go in the fold, with ticket and file.
+- **Scope**: what the diff holds that no ticket asked for, and why.
+- **Review**: at most 5 permalinks on the head SHA with a line range, riskiest first, each with its reason.
+- **Next**: the "For the user" steps with exact commands, and what keeps the ticket open.
+- **Folds**: scenarios with their test name and `passed` or `not run` with the reason; the builder decisions; every check with its result line. No commit list.
 
 ## Attribution
 
-Commits and PR body carry no AI attribution: no `Co-Authored-By: Claude ...` trailer, no
-"Generated with" footer. This overrides any harness default.
-
-## Done when
-
-- Ayman can decide merge yes or no from the first screen alone.
-- Every Fixed row has a number in Before, and its Live column says honestly whether the tests are
-  enough.
-- Every Example comes from a real fixture or run, with the source of each side labelled.
-- Risk holds everything that can change a value; everything else is in a fold.
-- The only questions in the body are Ask items from `review-loop`.
-- The Review links point at lines on the head SHA: at most 5, each with its reason.
-- Status emoji appear only in the two allowed columns, and every Mermaid label is quoted.
-- The picture is the smallest that shows the change, and the status table has a Blast radius row.
+Commits and PR body carry no AI attribution. This overrides any harness default.

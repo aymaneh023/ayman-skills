@@ -1,6 +1,6 @@
 ---
 name: review-loop
-description: Step after a PR is opened, before the user reviews it. Gets the PR through the review bots (Copilot, and Codex when connected) - fix or accept the risk per comment - then has pr-message rewrite the body for the final code and pings the user. Also works through review comments from people (a colleague, or the user's own), verified first and shown as a verdict table before anything changes. Use right after pr-message opens a PR, or when the user asks to handle the bot reviews or a person's review comments on a PR.
+description: Get an open PR through the review bots and review comments from people, by fixing or accepting each comment, then update the PR body and ping the user. Use right after a PR is opened, or when the user asks to handle review comments on a PR.
 ---
 
 # Review loop

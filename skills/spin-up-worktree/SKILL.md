@@ -1,6 +1,6 @@
 ---
 name: spin-up-worktree
-description: Make (or reopen) a git worktree, open it as a space in the Herdr app with a fresh Claude Code session, give that session a starting prompt from the caller, and check the prompt landed. Use whenever something needs its own branch and worktree with an agent in it: factory-create, factory-rebuild, or a direct "spin up an agent on branch X" or "spin up <ticket>". Not tied to Linear.
+description: Make or reopen a git worktree, open it as a space in the Herdr app with a fresh Claude Code session, give that session a prompt and check that it landed. Use when work needs its own branch and agent, for example "spin up an agent on branch X" or "spin up <ticket>".
 ---
 
 > Before you start, read `~/.config/valona-workflows/machine.md` if it exists. It answers this machine's folders, tools and commands; where it differs from this file, it wins.
@@ -57,7 +57,7 @@ Do the steps in this session: they are about ten short commands, and the questio
 - `starting_prompt`: the exact text for the new session. The caller writes it.
 - `install_deps`: default yes.
 - `model`: `haiku`, `sonnet` or `opus`. Not given:
-  - A Linear ticket is involved: read the `Level:` in its brief (the `triage` comment: Linear `RetrieveEntities`, selecting `comments`) and map it with [tools.md](../define-work/references/tools.md): `light` → `haiku`, `standard` → `sonnet`, `heavy` → `opus`.
+  - A Linear ticket is involved: read the `Level:` in its brief (the `triage` comment: Linear `RetrieveEntities`, selecting `comments`) and map it with [tools.md](../define-work/references/tools.md): `light` → `haiku`, `standard` → `sonnet`, `heavy` → `opus` only when its line gives a reason, else `sonnet`.
   - No ticket, or no Level: `sonnet`.
 
   Never leave it empty. An empty model takes the default from `settings.json`, which is `opus`.
@@ -66,7 +66,7 @@ Do the steps in this session: they are about ten short commands, and the questio
 
 When the user spins up a Linear ticket directly (`/spin-up-worktree VAS-53` or a ticket URL), work out the inputs from it first. `factory-create` and `factory-rebuild` do this themselves when they call you.
 
-- The brief is in the description or the `triage` comment (Linear `RetrieveEntities`, selecting `description` and `comments`). It must be `ready-for-agent` (the label name is in `docs/agents/triage-labels.md`); not ready, or a `Tool:` other than empty or `claude`: tell the user and ask.
+- The brief is in the description or the `triage` comment (Linear `RetrieveEntities`, selecting `description` and `comments`). It must be `ready-for-agent` (the repo's `AGENTS.md` says when it uses another name); not ready, or a `Tool:` other than empty or `claude`: tell the user and ask.
 - `model` from its `Level:`; `branch` and `label` named as `factory-create` names a ticket's.
 - Starting prompt, unless the caller gave one: build the ticket with the `tdd` skill against the brief's test seams, in commits that start with `<ID>:`, until the Done check passes; list the "For the user" steps instead of running them; ask before pushing or opening a PR. Add the full description and brief.
 - Move the ticket to `In Progress` once step 6 confirms the prompt landed, so a failed spin-up leaves it as it was.
@@ -99,7 +99,7 @@ ha ls
 hcx ls
 ```
 A space named `<label>` with a live `claude-code` terminal:
-- One → it is already running. Ask before you send it anything. To give it the prompt, go to step 6 with that terminal's address.
+- One → it is already running. Ask before you send it anything. To give it the prompt, send it with `hcx send` as step 5 says for a reopen, then check it with step 6.
 - More than one → ask which one.
 - None → step 2.
 
@@ -119,8 +119,10 @@ git worktree list --porcelain
 
 ```bash
 git -C "$repo_root" fetch origin "<base_ref>" --quiet
-git -C "$repo_root" worktree add -b "<branch>" "$worktree_path" "<base_ref>"
+git -C "$repo_root" worktree add --no-track -b "<branch>" "$worktree_path" "origin/<base_ref>"
 ```
+Start from `origin/<base_ref>`: the local branch can be old or hold unpushed commits. Only when the base is not on `origin` (the fetch fails), use the local `<base_ref>` and say so.
+
 Existing branch without a folder: `git -C "$repo_root" worktree add "$worktree_path" "<branch>"`.
 
 ### 4. Install dependencies

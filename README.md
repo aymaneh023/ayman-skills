@@ -8,7 +8,7 @@ My Claude Code setup: my own skills for one way of working, the list of Matt Poc
 2. **Build.** `/factory-create <project or ticket>` makes a worktree and herdr pane (`spin-up-worktree`) and starts `factory-start` there. Each ticket gets a builder agent with `/tdd`, then lint, multi-code-review and the Done check, and a `## Build notes` comment on the ticket.
 3. **PR.** `pr-message` writes the PR: a "Merge: yes / not yet" verdict, a status table, why, a problem-to-fix table with a diagram, real before/after examples, risk, spec gaps, scope and where to review.
 4. **Bot review.** `review-loop` gets the PR through Copilot and Codex, fixes or accepts each comment, has `pr-message` rewrite the body and pings me.
-5. **Me.** I review last and merge. `/retro` after a build.
+5. **Me.** I review last and merge.
 
 ## Skills
 
@@ -22,11 +22,10 @@ My Claude Code setup: my own skills for one way of working, the list of Matt Poc
 | `review-loop` | Copilot/Codex review round after a PR opens |
 | `ayman-pr-review` | Review comments on someone else's PR, in my voice |
 | `ayman-pr-file-comment` | Per-file comments on my own PR |
-| `durable-docs` | Check durable docs for content that won't last |
 | `factory-rebuild` | Put an agent back on a PR whose build session was closed |
 | `clear-english` | Clear English for explanations, docs and tickets |
 
-`ayman-tone` is not here: it comes with the claude.ai account.
+`ayman-tone` is not here, because this repo is public. It is a local folder, `~/.codex/skills/personal/ayman-tone`: copy it to a new machine by hand.
 
 ## Harness
 
@@ -84,4 +83,4 @@ After the script, by hand:
 
 ## Bringing changes over
 
-Edit skills and harness files in this repo, commit and push with the personal account (`gh auth switch -u aymaneh023`, then back to `aymaneh023-val`). On the other machine: `git pull`, then run the install script again. A settings change made in Claude Code itself (for example `/config`) goes to `~/.claude/settings.json` only: copy it into `harness/claude/settings.json` to keep it.
+Edit skills and harness files in this repo, commit and push with the personal GitHub account, `aymaneh023`. On the other machine: `git pull`, then run the install script again. A settings change made in Claude Code itself (for example `/config`) goes to `~/.claude/settings.json` only: copy it into `harness/claude/settings.json` to keep it.
