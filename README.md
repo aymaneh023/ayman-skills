@@ -5,7 +5,7 @@ My Claude Code setup: my own skills for one way of working, the list of Matt Poc
 ## Way of working
 
 1. **Plan.** `/define-work <Linear project or ticket>`: grill, spec, scenarios, split into tickets, refine. Writes only to Linear.
-2. **Build.** `/factory-create <project or ticket>` makes a worktree and herdr pane (`spin-up-worktree`) and starts `factory-start` there. Each ticket gets a builder agent with `/tdd`, then lint, multi-code-review and the Done check, and a `## Build notes` comment on the ticket.
+2. **Build.** `/factory-create <project or ticket>` makes a worktree and Herdr space (`spin-up-worktree`) and starts `factory-start` there. Each ticket gets a builder agent with `/tdd`, then lint, multi-code-review and the Done check, and a `## Build notes` comment on the ticket.
 3. **PR.** `pr-message` writes the PR: a "Merge: yes / not yet" verdict, a status table, why, a problem-to-fix table with a diagram, real before/after examples, risk, spec gaps, scope and where to review.
 4. **Bot review.** `review-loop` gets the PR through Copilot and Codex, fixes or accepts each comment, has `pr-message` rewrite the body and pings me.
 5. **Me.** I review last and merge.
@@ -17,7 +17,7 @@ My Claude Code setup: my own skills for one way of working, the list of Matt Poc
 | `define-work` | Plan a Linear project or ticket until its tickets are ready for an agent |
 | `factory-create` | Start the build of one project or parent ticket in a new worktree |
 | `factory-start` | Build every ready ticket, check and merge each one |
-| `spin-up-worktree` | Worktree + herdr pane + fresh Claude Code session with a prompt |
+| `spin-up-worktree` | Worktree + Herdr space + fresh Claude Code session with a prompt |
 | `pr-message` | PR title and body in my voice |
 | `review-loop` | Copilot/Codex review round after a PR opens |
 | `factory-rebuild` | Put an agent back on a PR whose build session was closed |

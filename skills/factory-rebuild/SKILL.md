@@ -41,7 +41,7 @@ Never guess the goal from the branch, the commits or the PR title. The old sessi
 >
 > <Only when the goal is review comments: "Run the `review-loop` skill on the PR. It checks each comment and shows me the verdicts before it changes or answers anything.">
 >
-> Work in this worktree only. Use the `tdd` skill for every code change: a red test first, committed before the code. Commit in small commits that start with `<ID>:`. Never amend or force-push.
+> Work in this worktree only. Use the `tdd` skill for every change in behaviour: a red test first, committed before the code. A change that alters no behaviour (a rename, docs, config, tests for behaviour that already exists) needs no red test; keep it in its own commit and say so in the message. Commit in small commits that start with `<ID>:`. Never amend or force-push.
 >
 > Done when the goal is met and the repo's checks pass on the touched packages: the lint, type and test commands from `AGENTS.md` (and `CODING_STANDARDS.md` when the repo has one). Do not run paid calls, evals or deploys; list them with exact commands.
 >

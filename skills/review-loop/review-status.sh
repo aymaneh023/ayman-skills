@@ -29,9 +29,10 @@ codex_login() {
 }
 
 # Number of reviews by a login matching $2 on commit $3 of PR $1.
+# Counts lines, because --jq runs once per page of 30 reviews.
 reviews_on() {
   gh api "repos/$repo/pulls/$1/reviews" --paginate \
-    --jq "[.[] | select((.user.login | test(\"$2\")) and .commit_id == \"$3\")] | length"
+    --jq ".[] | select((.user.login | test(\"$2\")) and .commit_id == \"$3\") | .id" | wc -l | tr -d ' '
 }
 
 case "$cmd" in
