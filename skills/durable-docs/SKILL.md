@@ -1,6 +1,6 @@
 ---
 name: durable-docs
-description: Check a durable document (ARCHITECTURE.md, AGENTS.md, CLAUDE.md, CONTEXT.md, ADRs, architecture or facts docs, a README, or code comments and docstrings in files that ship) for content that will not last, and propose fixes: plans, ticket and session references, meeting logs, to-dos for people, status that overstates what was agreed, conflicts with an ADR, and detail that belongs in a linked file. Use it when the user asks whether docs are durable, current or clean, or wants docs reviewed before a commit, and before you write meeting input or session results into one of these files.
+description: Check a durable document (ARCHITECTURE.md, AGENTS.md, CLAUDE.md, GLOSSARY.md, ADRs, architecture or facts docs, a README, or code comments and docstrings in files that ship) for content that will not last, and propose fixes: plans, ticket and session references, meeting logs, to-dos for people, open questions, status that overstates what was agreed, conflicts with an ADR, and detail that belongs in a linked file. Use it when the user asks whether docs are durable, current or clean, or wants docs reviewed before a commit, and before you write meeting input or session results into one of these files.
 ---
 
 # Durable docs
@@ -11,7 +11,7 @@ The plan, tickets and session notes have their own place (for example `.scratch/
 
 ## Steps
 
-1. **Find the rules of the repo.** Read `AGENTS.md` / `CLAUDE.md` for what each file is for (for example "ARCHITECTURE.md: durable architecture, no plans or tickets"). Read `CONTEXT.md` or a glossary if there is one, for the correct terms and the `_Avoid_` words. List the ADRs (`docs/adr/`). The repo rules come before the general rules below.
+1. **Find the rules of the repo.** Read `AGENTS.md` / `CLAUDE.md` for what each file is for (for example "ARCHITECTURE.md: durable architecture, no plans or tickets"). Read `GLOSSARY.md` if there is one, for the correct terms and the `_Avoid_` words. List the ADRs (`docs/adr/`). The repo rules come before the general rules below.
 2. **Read the target file completely.** If the user names no file, take the durable files that changed (`git status` / `git diff`), or ask which file.
 3. **Check each part against the checks below.** For a decision or a status, compare with the ADR or the detail file that it links to. Do not guess that a line is outdated: show the source that says otherwise.
 4. **Report** (format below). Do not edit yet.
@@ -29,10 +29,11 @@ The plan, tickets and session notes have their own place (for example `.scratch/
 | 1 | Plan or timeline | week plans, "next sprint", dates of a next output, "first X, then Y" (order of work), "pilot in October" | Delete. It belongs in the plan, if anywhere. |
 | 2 | Ticket or session reference | "(ticket 03)", "VAS-23", Linear/Jira links, "in this session", "as discussed today", heading with a date | Delete the reference; keep the content if it is durable. A link to an ADR or a facts file is fine. |
 | 3 | Meeting log | "on 2026-10-08 the architect said…", who said what and when | Keep the result as a decision or a fact with a status. Drop the story. Dates stay only in facts (when a query ran) and in ADRs (when a decision was made). |
-| 4 | To-do for the user or a team | "check with X", "give the data team Y", "Ayman to confirm" | Delete. The user decides what to do. An open question can stay as an open question, without an owner. |
+| 4 | To-do for the user or a team | "check with X", "give the data team Y", "Ayman to confirm" | Delete. The user decides what to do. |
+| 4b | Open question | "still open", "to be decided", "TBD", a heading "Open questions" | Remove it from the doc. If it still matters, propose the Linear ticket it belongs in and add it there after the user's yes. |
 | 5 | Person-dependent rule | "on failure, tell Ayman", a name as the owner of a process | Name a role or a mechanism ("the on-call engineer", "an alert to the team channel"). People leave. |
-| 6 | "Later" plan | "V1 now, V2 later", "later the data team's model becomes the source", migration plans | Delete, or state the design as complete. A real uncertainty that a test must answer stays, marked Open. |
-| 7 | Overstated or understated status | "Accepted" for a point that was only proposed; a new table or view recorded as accepted after a general "ok" | Use the status that matches what was agreed. Use the repo's labels (for example Accepted / Accepted for now / Proposed, to test / Option / Open). If you cannot tell, ask; do not upgrade. |
+| 6 | "Later" plan | "V1 now, V2 later", "later the data team's model becomes the source", migration plans | Delete, or state the design as complete. A real uncertainty is an open question: see 4b. |
+| 7 | Overstated or understated status | "Accepted" for a point that was only proposed; a new table or view recorded as accepted after a general "ok" | Use the status that matches what was agreed. Use the repo's labels (for example Accepted / Accepted for now / Proposed, to test / Option). If you cannot tell, ask; do not upgrade. |
 | 8 | Conflict with an ADR or a newer decision | old names, removed components, a choice that an ADR replaced | Align with the ADR, or flag it if the ADR may be the outdated one. |
 | 9 | Wrong term | a word from the `_Avoid_` list, an old name | Use the glossary term. |
 | 10 | Wrong level of detail | an overview file with long tables, full reasoning, query output | Keep one line plus a link; the detail goes to the linked file (progressive disclosure). |
@@ -49,8 +50,6 @@ For an old file that is mostly stale, do not delete it on your own. Propose one 
 Keep it short. One table, worst problems first. Put findings of the same type in one row with all their line numbers, so that 40 small findings become about 15 rows.
 
 After the table, ask what step 5 requires, one question per turn when there are several. When nothing needs the user's knowledge, ask only which numbers to apply.
-
-An open question about the product that is about later scope ("Types of output, later") is a real open question, not a "later" plan. Keep it.
 
 ```
 **<file>**: <N> findings

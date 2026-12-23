@@ -8,7 +8,7 @@ metadata:
 # PR Message
 
 Produce a **conventional-commits title** and a structured **body** for the current branch, then
-open or update the PR with `gh` once Ayman says yes.
+open or update the PR with `gh`.
 
 Most code on these branches is written by agents (`factory-create` / `factory-start`), and Ayman
 works on AI and data, mostly without a UI. The body has one job: let him decide **merge yes or
@@ -80,11 +80,12 @@ multi-code-review result, and real output for Examples (see its rules). Only wha
 
 Template below. Write it to a temp file, not a heredoc on the command line.
 
-### 6. Show, then post
+### 6. Post
 
-Creating or editing a PR is visible to others, so show the title and body and get an explicit
-yes. The one exception: `review-loop` asks you to update the body of a PR the user already said
-yes to. Then post without asking.
+On Ayman's own PRs, post the title and body without asking first. Opening a new PR needs one yes,
+and his request for the PR ("PR this", or his yes to `factory-start`) is that yes: don't ask again
+for the text. No such request yet: ask before you push. On someone else's PR, show the text and ask
+before you edit it. Merging is never part of this step.
 
 ```bash
 git push -u origin HEAD
