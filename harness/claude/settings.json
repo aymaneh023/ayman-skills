@@ -65,10 +65,7 @@
     "command": "bash __CLAUDE_DIR__/statusline-command.sh"
   },
   "enabledPlugins": {
-    "mattpocock-skills@claude-plugins-official": false,
     "pocock-skills-cowork@synced": false,
-    "supermatt@anthropic-plugin-directory": false,
-    "caveman@anthropic-plugin-directory": false,
     "priorities@synced": false,
     "simplified-dutch@synced": false,
     "task-estimation@synced": false
