@@ -20,8 +20,6 @@ My Claude Code setup: my own skills for one way of working, the list of Matt Poc
 | `spin-up-worktree` | Worktree + herdr pane + fresh Claude Code session with a prompt |
 | `pr-message` | PR title and body in my voice |
 | `review-loop` | Copilot/Codex review round after a PR opens |
-| `ayman-pr-review` | Review comments on someone else's PR, in my voice |
-| `ayman-pr-file-comment` | Per-file comments on my own PR |
 | `factory-rebuild` | Put an agent back on a PR whose build session was closed |
 | `clear-english` | Clear English for explanations, docs and tickets |
 
