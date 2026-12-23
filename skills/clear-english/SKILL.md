@@ -17,6 +17,8 @@ Write so that a smart reader who was not in the conversation, and whose first la
 - **Draw what flows.** Under a diagram: one sentence on what it shows and how to read it. Label arrows with verbs.
 - **End with the next step or the open question**, never with a summary.
 
+A doc in a repo is the exception to the status and ending rules: it says only what is true now, without plans, ticket numbers or open questions.
+
 Leave out what the text does not need: a short answer needs no glossary, diagram or example.
 
 ## A project description
@@ -27,4 +29,4 @@ Four parts, in this order: **What it solves**, **What it adds to the first versi
 
 When the reader did not follow: the context in three sentences, the terms, the explanation in numbered steps, one diagram or example, and what is open.
 
-In Linear, which cannot show a page, embed each diagram as a PNG.
+In Linear, write a diagram as a fenced `mermaid` code block; Linear draws it.

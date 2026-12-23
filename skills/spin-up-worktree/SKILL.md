@@ -35,7 +35,7 @@ ha()  { env -u HC_SESSION -u HC_TERMINAL_SOCKET HERDR_APP_HOME="$HOME/.config/he
 hcx() { env -u HC_SESSION -u HC_TERMINAL_SOCKET hc "$@"; }
 ```
 
-The commands below are written as `herdr-app` and `hc`; run them as `ha` and `hcx`. `herdr-app: no Herdr window at …` means the app is not open: stop and say so.
+`herdr-app: no Herdr window at …` means the app is not open: stop and say so.
 
 ## Where to run it
 
@@ -139,7 +139,7 @@ Run it on a reopen too: `.venv` and `node_modules` are per worktree. Skip it whe
 
 Make a nonce of 6 hex characters. The task is this text, with the caller's prompt at the end:
 
-> **First, run `cd "<worktree_path>" && pwd`. Then reply with one line: `cwd-confirmed <nonce>: <the path pwd printed>`.** After that, run every git, file and shell command inside `<worktree_path>`. If the path is not `<worktree_path>`, stop and report it. Do not use another folder.
+> **First, run `cd "<worktree_path>" && pwd`. Then reply with one line: `cwd-confirmed <nonce>: <the path pwd printed>`.** Your shell starts in the main checkout and can go back to it after any command, so a `cd` does not last. Run git as `git -C "<worktree_path>" ...`, start every other shell command with `cd "<worktree_path>" && `, and use full paths for files. This also holds for commands that a skill shows without a path. If the path is not `<worktree_path>`, stop and report it. Do not use another folder.
 >
 > Then: `<starting_prompt>`
 
@@ -149,7 +149,7 @@ Pass the arguments as one JSON object, built with a JSON tool, so quotes and new
 ha do space.new "$(python3 -c 'import json,sys; print(json.dumps({"name": sys.argv[1], "folder": sys.argv[2], "tab": "agent", "argv": ["claude", "--model", sys.argv[3]], "task": sys.argv[4]}))' "<label>" "$repo_root" "<model>" "$task")"
 ```
 
-- `folder` is the repo's main checkout, not the worktree: Claude Code ties trust and permissions to the folder it starts in, and a new worktree would show a trust dialog. The session moves into the worktree itself, as the task's first line.
+- `folder` is the repo's main checkout, not the worktree: Claude Code ties trust and permissions to the folder it starts in, and a new worktree would show a trust dialog. The session's shell stays tied to that folder, so the task's first lines tell it to name the worktree in every command.
 - The reply is `{ "space": ..., "tab": ..., "terminal": "t5" }`. Read the ids from it. Do not predict them. `{ "error": ... }`: tell the user exactly what it said and stop.
 - Reopen with a live space (step 1): send the task with `hcx send <terminal> "<task>"` instead.
 

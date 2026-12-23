@@ -9,7 +9,7 @@ description: Build every ready ticket of one Linear project, or every sub-ticket
 
 Build the tickets that `define-work` made ready. Each ticket gets one background agent. You are the one who starts them, checks their work and merges it.
 
-Run this in a main session (the pane `factory-create` made). Not in a subagent: a subagent cannot start its own subagents.
+Run this in a main session (the space `factory-create` made), not in a subagent: the user follows the build and answers its questions there, and the builders report back to it.
 
 ## Inputs
 
@@ -17,7 +17,7 @@ Run this in a main session (the pane `factory-create` made). Not in a subagent: 
 - `base_branch`: default `git branch --show-current`.
 - `base_ref`: the branch the work goes into. Default `main`.
 - `base_worktree_path`: default `git rev-parse --show-toplevel`.
-- `max_concurrency`: project mode only. Default and cap: `factory.maxParallelAgents` in `~/.claude/guard/limits.json` (the Performance page in Herdr sets it), 2 when the file or key is missing. Each agent adds a Claude process plus its own tests, type check and linter, and more than two at once has frozen a 16 GB machine. Read the file when the run starts. A caller who asks for more gets the cap, and you say so. For 2 tickets, a pool is not needed.
+- `max_concurrency`: project mode only. Default and cap: `factory.maxParallelAgents` in `~/.claude/guard/limits.json` (the Performance page in Herdr sets it), 2 when the file or key is missing. Each agent adds a Claude process plus its own tests, type check and linter, and more than two at once has frozen a 16 GB machine. Read the file when the run starts. A caller who asks for more gets the cap, and you say so.
 
 ## The guard
 
@@ -46,7 +46,7 @@ Each ready ticket has a brief, in the form of `define-work`'s [ticket-brief.md](
 
 ## Model
 
-Pass an explicit `model` to every agent you start: without one, it takes this session's model, which may be the most expensive. Pick it from the Level, as [tools.md](../define-work/references/tools.md) says:
+Pass an explicit `model` to every agent you start: without one, it runs on the default subagent model, whatever the ticket's Level says. Pick it from the Level, as [tools.md](../define-work/references/tools.md) says:
 
 | Level | `model` |
 |---|---|
@@ -55,8 +55,8 @@ Pass an explicit `model` to every agent you start: without one, it takes this se
 | `heavy` | `opus` |
 
 - Where the Level comes from: the last `Level:` line in the `triage` comment (headed `## Agent Brief`). No such comment: the description. Both have one: the comment wins, because triage wrote it later. Save `level_source` (`comment` or `description`) in the state file next to `level`.
-- `heavy` without a reason on its line (`Level: heavy, because …`): build it with `sonnet`, and name it in the first progress message, so the user can confirm Opus before it starts. Opus is for the rare ticket that needs it; it drains the user's usage limits fastest.
-- No Level in either place: `sonnet`, with `level_source: none`. Name those tickets in the first progress message, so the user can correct it before they start.
+- `heavy` without a reason on its line (`Level: heavy, because …`): build it with `sonnet` without waiting for an answer, and name it in the first progress message, so the user can step in. Opus is for the rare ticket that needs it; it drains the user's usage limits fastest.
+- No Level in either place: `sonnet`, with `level_source: none`. Start without waiting for an answer, and name those tickets in the first progress message, so the user can step in.
 - Pick once, at the start, so the state file, the Build notes and the report agree.
 - A fix for the check can use `haiku` only when it is clearly mechanical (an unused import).
 - Run at most one `heavy` ticket at a time: it uses the most expensive model.
@@ -178,7 +178,7 @@ The builder is alone. It cannot ask anything. Give it all of this:
 
 > You build Linear ticket `<ID>` (`<title>`) alone, in the worktree `<worktree path>` on branch `<branch>`. First run `git -C "<worktree path>" branch --show-current`. It must print `<branch>`; if not, stop and report. Run every git, file and shell command inside that worktree. Run each git command as its own call with `git -C "<worktree path>"`, never as `cd ... && git ...`: the permission check refuses the combined form. Work only in this worktree and on this branch: other builders and the user's own checkout use sibling worktrees of the same repository, and a change there is lost or collides.
 >
-> Use the `tdd` skill, against the test seams in the brief. Commit on `<branch>` in small commits that start with `<ID>:`. Commit each test while it is red, before the code that turns it green: the check reads the commit order. Do not push, open a PR or change Linear. Do not run what is under "For the user" (paid calls, evals, deploys). Only prepare it.
+> Use the `tdd` skill, against the test seams in the brief. Commit on `<branch>` in small commits that start with `<ID>:`. Commit each test while it is red, before the code that turns it green: the check reads the commit order. A change that alters no behaviour (a rename, docs, config, tests for behaviour that already exists) needs no red test; keep it in its own commit and say so in the message. Do not push, open a PR or change Linear. Do not run what is under "For the user" (paid calls, evals, deploys). Only prepare it.
 >
 > You are done when the brief's Done check passes. Report: the files you changed, the Done check output, the "For the user" steps with exact commands, and **Decisions**.
 >
@@ -189,7 +189,7 @@ The builder is alone. It cannot ask anything. Give it all of this:
 > - **Left out**: anything the brief asked for that you skipped, stubbed, mocked or hard-coded, and test seams you did not cover.
 > - **Judgement call**: a threshold, limit, default, prompt wording, model or parameter you picked.
 >
-> Write "None" for a type only when it is truly empty. A list that says the brief was clear on everything is almost always wrong.
+> Write "None" for a type only when it is truly empty.
 >
 > Ticket description:
 > `<description>`
@@ -206,7 +206,7 @@ Only the files the ticket touched. A full-project type check counts only errors 
 | Python (`pyproject.toml`) | `uv run ruff check <files>` and `uv run ruff format --check <files>` | `uv run mypy <files>` or `uv run pyright <files>` if set up, else skip |
 | JS/TS (`pnpm-lock.yaml`) | `pnpm eslint <files>` | `pnpm typecheck` |
 
-Then the deterministic review (Per Hassle's multi-code-review: offline analyzers, seconds, no tokens). It reviews the diff of the worktree against the branch it came from. It runs the repo's own eslint from the root's `node_modules`, and reads `lcov.info` files for coverage, so first run the repo's coverage command in every package the ticket touched (the repo's docs name it). A review that notes "eslint skipped" or no coverage report read: say so in the Build notes.
+Then the code review (Per Hassle's multi-code-review). It reviews the diff of the worktree against the branch it came from. It runs the repo's own eslint from the root's `node_modules`, and reads `lcov.info` files for coverage, so first run the repo's coverage command in every package the ticket touched (the repo's docs name it). A review that notes "eslint skipped" or no coverage report read: say so in the Build notes.
 
 ```bash
 node <review server clone>/scripts/mcr.mjs review "<worktree path>" --base "<base_branch>"
@@ -224,7 +224,7 @@ Two things to read in the review output, whatever the exit code:
 
 For the whole-branch check, use `--base <base_ref>` on `base_worktree_path`.
 
-Then **test first**: every code change must have a test seen red before it. Read the ticket's commits oldest first (`git -C "<worktree path>" log --reverse --name-only <start>..HEAD`, where `<start>` is `<base_branch>` in project mode and the saved `start` in ticket mode). Each commit that changes a source file must change a test file itself, or come after a commit that does. A source commit with no test before it fails the check: `SendMessage` the builder to add the missing test, red first. The order of the commits is the proof; the builder saw each test red while it built.
+Then **test first**: every change in behaviour must have a test seen red before it. A change that alters no behaviour (a rename, docs, config, tests for behaviour that already exists) needs no red test: check in the diff that it really alters none, and that the existing tests pass. For the rest, read the ticket's commits oldest first (`git -C "<worktree path>" log --reverse --name-only <start>..HEAD`, where `<start>` is `<base_branch>` in project mode and the saved `start` in ticket mode). Each commit that changes behaviour must change a test file itself, or come after a commit that does. A behaviour change with no test before it fails the check: `SendMessage` the builder to add the missing test, red first. The order of the commits is the proof; the builder saw each test red while it built.
 
 Then **standards**: when the repo has a `CODING_STANDARDS.md`, read it and check the ticket's diff against every rule in it. A broken rule fails the check: `SendMessage` the builder to fix it, as for a failed Done check.
 
@@ -257,7 +257,7 @@ The user says the PR is merged: close the run out, in this order. Check first wi
 
 Ticket mode closes out one PR at a time. Do steps 3 and 6 (worktree and space) only after the last PR of the stack merges; until then the worktree holds the later branches.
 
-1. **Threads.** The merge accepts the risks. Resolve every open thread from `review-loop`: `review-status.sh threads <pr>`, then `review-status.sh resolve <thread-id> <file>` with a one-line reply: "Accepted at merge, see Risk in the PR body." Ask items still open: list them, leave them open.
+1. **Threads.** The merge accepts the risks. Resolve every open thread from `review-loop`: `bash ~/.claude/skills/review-loop/review-status.sh threads <pr>`, then the same script with `resolve <thread-id> <file>` with a one-line reply: "Accepted at merge, see Risk in the PR body." Ask items still open: list them, leave them open.
 2. **Base.** In the repo's main checkout (`git rev-parse --path-format=absolute --git-common-dir` without `/.git`): `git fetch origin --prune`, then `git merge --ff-only origin/<base_ref>` when it is on `<base_ref>` with a clean tree. Otherwise say why you skipped it.
 3. **Worktree and branch.** From the main checkout: `git worktree remove "<base_worktree_path>"`, then `git branch -d <base_branch>`. `-d` needs the branch in `<base_ref>`, so do step 2 first. Use no `-D` or `--force`: a refusal means unmerged work the user decides on. Leave the one that refuses and report it. Delete the state file and its report folder.
 4. **Linear.** Every `done` ticket of the merged PR goes from `In Review` to `Done`. Ticket mode: only the sub-ticket of the merged PR goes to `Done`; never touch the parent. Check that the next PR in the stack now points at `<base_ref>` (GitHub does this when the merged branch is deleted; otherwise `gh pr edit <next> --base <base_ref>`).

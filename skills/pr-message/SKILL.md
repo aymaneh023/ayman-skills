@@ -48,8 +48,9 @@ the code before you repeat it.
 
 ### 2. Find the Linear ticket, spec and build notes
 
-- Grep the branch name and commit subjects for Linear IDs (`\b[A-Z]{2,5}-\d+\b`). Factory
-  branches start with the id and builder commits start with `<ID>:`.
+- Search the branch name and commit subjects for Linear IDs, ignoring case
+  (`\b[a-z]{2,5}-\d+\b`): branch names have the id in lowercase. A project-mode branch is named
+  after the project and has no id; its commits do (`<ID>:`).
 - Linear `RetrieveEntities` each one for the real title and `url` (never hand-build links). For a
   factory build, also get the parent / project, its sub-tickets, each ticket's brief and the
   published spec with its `## Scenarios`. The spec usually also holds the **problem** the work

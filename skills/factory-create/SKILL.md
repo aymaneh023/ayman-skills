@@ -89,4 +89,4 @@ The watch ends when the user closes the space or the work is closed out. Stop ev
 
 ## Why factory-start runs in the space's own session
 
-A Claude Code subagent cannot start its own subagents. `factory-start` starts one agent per ticket. So it must run in the space's main session, not as a background agent. The session stays free anyway: the builders run in the background.
+The user follows the build and answers its questions in the space, and the builders report back to the session that started them. So `factory-start` runs in the space's main session, not as a background agent. The session stays free anyway: the builders run in the background.

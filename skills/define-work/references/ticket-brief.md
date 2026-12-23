@@ -52,5 +52,5 @@ Covers: AS-2
 - Paid check: `uv run python scripts/try_agent.py --topic products`
 
 Level: standard
-Tool: (empty)
+Tool:
 ```

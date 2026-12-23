@@ -45,7 +45,7 @@ Never guess the goal from the branch, the commits or the PR title. The old sessi
 >
 > Done when the goal is met and the repo's checks pass on the touched packages: the lint, type and test commands from `AGENTS.md` (and `CODING_STANDARDS.md` when the repo has one). Do not run paid calls, evals or deploys; list them with exact commands.
 >
-> Then report: what you changed and why, the check output, and the steps for the user. Ask me before you push. After my yes: push, and update the PR body with the `pr-message` skill if what the PR does changed. Move `<ID>` back to `In Review` in Linear: pushing moves it to In Progress.
+> Then report: what you changed and why, the check output, and the steps for the user. Ask me before you push, unless I already said yes to the `review-loop` verdicts on review comments: that yes covers pushing those fixes. After my yes: push, and update the PR body with the `pr-message` skill if what the PR does changed. Move `<ID>` back to `In Review` in Linear: pushing moves it to In Progress.
 
 Leave out the PR parts when there is no PR; then ask before opening one.
 

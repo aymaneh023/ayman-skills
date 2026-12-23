@@ -1,14 +1,14 @@
 # Tool differences
 
-The skills work in Claude Code, Codex and Copilot CLI. Only the parts below differ. Change model names here when models change.
+`define-work` can run in Claude Code or Codex. The factory skills need Claude Code. When a model name changes, change it here and in `factory-start` (*Model*), `spin-up-worktree` (*Inputs*), `factory-create` (step 4) and [ticket-brief.md](ticket-brief.md).
 
 ## Level → model
 
-| Level | Claude Code | Codex | Copilot CLI |
-|---|---|---|---|
-| `light` | Haiku | to check | to check |
-| `standard` | Sonnet | to check | to check |
-| `heavy` | Opus, only with a reason on the `Level:` line, else Sonnet | to check | to check |
+| Level | Claude Code |
+|---|---|
+| `light` | Haiku |
+| `standard` | Sonnet |
+| `heavy` | Opus, only with a reason on the `Level:` line, else Sonnet |
 
 ## Asking the user
 
@@ -16,10 +16,9 @@ The skills work in Claude Code, Codex and Copilot CLI. Only the parts below diff
 |---|---|
 | Claude Code | `AskUserQuestion` |
 | Codex | `request_user_input` |
-| Copilot CLI | to check |
 
 If the tool has none, ask in the chat.
 
 ## Linear
 
-All three use the Linear MCP server. Tool names differ per host. Use whatever Linear tools the host shows, such as `RetrieveEntities` and `UpdateIssue`.
+Both use the Linear MCP server. Tool names differ per host. Use whatever Linear tools the host shows, such as `RetrieveEntities` and `UpdateIssue`.
