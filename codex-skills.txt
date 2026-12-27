@@ -1,0 +1,16 @@
+domain-modeling
+grill-with-docs
+grilling
+ponytail
+ponytail-audit
+ponytail-debt
+ponytail-review
+research
+setup-matt-pocock-skills
+spec-to-scenarios
+tdd
+to-spec
+to-tickets
+triage
+wait-what
+writing-for-agents

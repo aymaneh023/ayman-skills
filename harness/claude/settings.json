@@ -1,0 +1,83 @@
+{
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "permissions": {
+    "allow": [
+      "mcp__claude_ai_Linear__ListIssues",
+      "mcp__claude_ai_Linear__ListProjects",
+      "mcp__claude_ai_Linear__ListUsers",
+      "mcp__claude_ai_Linear__RetrieveEntities",
+      "mcp__claude_ai_Linear__SearchEntities",
+      "mcp__claude_ai_Linear__GetCurrentUser",
+      "mcp__claude_ai_Linear__CreateIssueLabel"
+    ],
+    "defaultMode": "auto"
+  },
+  "model": "opus",
+  "skillOverrides": {
+    "diagnosing-bugs": "off",
+    "find-skills": "off",
+    "git-guardrails-claude-code": "off",
+    "pr": "off",
+    "grill-me": "off",
+    "handoff": "off",
+    "claude-handoff": "off",
+    "implement-spec": "off",
+    "improve-codebase-architecture": "off",
+    "setup-ts-deep-modules": "off",
+    "teach": "off",
+    "to-questionnaire": "off",
+    "tokenomics": "off",
+    "discover-conventions": "off",
+    "codebase-design": "off",
+    "prototype": "off",
+    "ask-matt": "off",
+    "implement": "off",
+    "product-loop": "off",
+    "retro": "off",
+    "wayfinder": "off",
+    "dataviz": "off",
+    "keybindings-help": "off",
+    "ship-local": "off",
+    "steward": "off",
+    "fewer-permission-prompts": "off",
+    "claude-approvals": "off",
+    "loop": "off",
+    "schedule": "off",
+    "eval-builder": "off",
+    "workflow-authoring": "off",
+    "claude-in-chrome": "off",
+    "run": "off",
+    "plugin-authoring": "off",
+    "init": "off",
+    "security-review": "off",
+    "ponytail": "user-invocable-only",
+    "ponytail-audit": "user-invocable-only",
+    "ponytail-debt": "user-invocable-only",
+    "ponytail-review": "user-invocable-only"
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "bash __CLAUDE_DIR__/statusline-command.sh"
+  },
+  "enabledPlugins": {
+    "pocock-skills-cowork@synced": false,
+    "priorities@synced": false,
+    "simplified-dutch@synced": false,
+    "task-estimation@synced": false
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium",
+      "autoCompactWindow": 1000000
+    }
+  },
+  "theme": "auto",
+  "syncClaudeAiSkills": false
+}

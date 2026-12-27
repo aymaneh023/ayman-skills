@@ -1,0 +1,23 @@
+[
+  {
+    "event": "PreToolUse",
+    "matcher": "Bash",
+    "os": "mac",
+    "command": "bash '__CLAUDE_DIR__/hooks/mcr-stack.sh' pre",
+    "timeout": 180
+  },
+  {
+    "event": "PreToolUse",
+    "matcher": "Bash",
+    "os": "all",
+    "command": "bash '__CLAUDE_DIR__/hooks/rekenhub-live-limit.sh'",
+    "timeout": 10
+  },
+  {
+    "event": "SessionEnd",
+    "matcher": "*",
+    "os": "mac",
+    "command": "bash '__CLAUDE_DIR__/hooks/mcr-stack.sh' end",
+    "timeout": 60
+  }
+]

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenarios</title>
+<style>
+  :root { --bg:#f6f5f1; --card:#fff; --text:#23221f; --soft:#6b6860; --line:#dcd9d0; --main:#1f6f5c; --on-main:#fff; --no:#a63d2f; --tint:#e8f1ee; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1a1a18; --card:#252523; --text:#ecebe6; --soft:#a5a298; --line:#3d3c38; --main:#6cc0aa; --on-main:#10211c; --no:#ec9384; --tint:#24352f; }
+  }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.55 system-ui,sans-serif }
+  main { max-width:660px; margin:0 auto; padding:32px 20px 60px }
+  .top { display:flex; justify-content:space-between; gap:16px; color:var(--soft); font-size:14px }
+  .bar { height:4px; background:var(--line); border-radius:2px; margin:10px 0 28px }
+  .bar i { display:block; height:100%; background:var(--main); border-radius:2px }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:26px }
+  h1 { font-size:22px; line-height:1.4; margin:0 0 18px; font-weight:600 }
+  .hint { color:var(--soft); font-size:15px; margin:0 0 14px }
+  .reveal { background:var(--tint); border-radius:8px; padding:14px 16px; margin:20px 0 16px }
+  .reveal b { display:block; font-size:14px; color:var(--soft); font-weight:500 }
+  button { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:11px 16px; cursor:pointer }
+  button:hover { border-color:var(--main) }
+  button:focus-visible, textarea:focus-visible, summary:focus-visible { outline:2px solid var(--main); outline-offset:2px }
+  button[aria-pressed=true] { border-color:var(--main); background:var(--tint); font-weight:600 }
+  button.no[aria-pressed=true] { border-color:var(--no); color:var(--no) }
+  button.go { background:var(--main); color:var(--on-main); border-color:var(--main) }
+  button:disabled { opacity:.55; cursor:default }
+  .options { display:grid; gap:10px } .options button { text-align:left }
+  .row { display:flex; gap:10px; flex-wrap:wrap }
+  label { display:block; margin:20px 0 6px; font-size:15px; color:var(--soft) }
+  textarea { width:100%; min-height:76px; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px 12px; resize:vertical }
+  details { margin-top:18px; color:var(--soft); font-size:15px } pre { white-space:pre-wrap; font-size:13.5px; line-height:1.5 }
+  nav { display:flex; justify-content:space-between; margin-top:20px }
+  ul { list-style:none; padding:0; margin:0 0 6px } li button { width:100%; text-align:left; border:0; border-bottom:1px solid var(--line); border-radius:0; padding:11px 2px; display:flex; gap:14px; justify-content:space-between }
+  li span:last-child { flex:none; color:var(--soft); font-size:15px } li .bad { color:var(--no)!important }
+  #state { min-height:22px; margin-top:14px; font-size:14px; color:var(--soft) } #state.bad { color:var(--no); font-weight:600 }
+</style>
+</head>
+<body>
+<main><div id="view"></div><div id="state" role="status"></div></main>
+<script>
+const { questions, answers } = /*START*/null;
+const items = questions.items, given = answers.items;
+const isDone = i => !!given[i.id]?.verdict;
+let at = items.findIndex(i => !isDone(i)); if (at < 0) at = items.length;
+let timer, finished = false;
+
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter(c => c != null)); return node;
+};
+const state = (text, bad) => Object.assign(document.getElementById("state"), { textContent: text, className: bad ? "bad" : "" });
+
+// One save at a time, so an older answer never lands after a newer one.
+let queue = Promise.resolve();
+function save(done = false) {
+  clearTimeout(timer);
+  const body = JSON.stringify({ items: given, missing: answers.missing, done });
+  queue = queue.then(async () => {
+    try {
+      const reply = await fetch(location.href, { method: "POST", body });
+      if (!reply.ok) throw 0;
+      state("Saved"); return true;
+    } catch { state("Not saved. Go back to the terminal and ask the agent to open this page again.", true); return false; }
+  });
+  return queue;
+}
+const later = () => { state(""); clearTimeout(timer); timer = setTimeout(save, 500); };
+const set = (item, change) => { given[item.id] = { ...given[item.id], ...change }; save(); };
+const go = to => { at = to; draw(); scrollTo(0, 0); };
+
+function box(text, value, changed) {
+  const area = el("textarea", { value, id: "text" });
+  area.oninput = () => { changed(area.value); later(); };
+  return [el("label", { htmlFor: "text", textContent: text }), area];
+}
+
+function verdict(item, yes, no) {
+  const mine = given[item.id]?.verdict;
+  const agree = el("button", { textContent: yes, ariaPressed: mine === "agree" });
+  const disagree = el("button", { textContent: no, className: "no", ariaPressed: mine === "disagree" });
+  agree.onclick = () => { set(item, { verdict: "agree" }); go(at + 1); };
+  disagree.onclick = () => { set(item, { verdict: "disagree" }); draw(); document.getElementById("text").focus(); };
+  return el("div", { className: "row" }, agree, disagree);
+}
+
+function card(item) {
+  const mine = given[item.id] ?? {}, open = item.kind === "open";
+  const parts = [el("h1", { textContent: open ? item.situation : item.scenario })];
+  if (open && !mine.answer) {
+    parts.push(el("p", { className: "hint", textContent: "What do you want? You see the written scenario after you answer." }));
+    parts.push(el("div", { className: "options" }, ...item.options.map(text =>
+      el("button", { textContent: text, onclick: () => { set(item, { answer: text }); draw(); } }))));
+    let own = "";
+    const send = el("button", { textContent: "Use my own answer", disabled: true, style: "margin-top:10px" });
+    const area = el("textarea", { id: "own" });
+    area.oninput = () => { own = area.value.trim(); send.disabled = !own; };
+    send.onclick = () => { set(item, { answer: own }); draw(); };
+    parts.push(el("label", { htmlFor: "own", textContent: "Or something else" }), area, send);
+    return parts;
+  }
+  if (open) {
+    parts.push(el("p", { className: "hint", textContent: "Your answer: " + mine.answer }));
+    parts.push(el("div", { className: "reveal" }, el("b", { textContent: "The scenario now says" }), item.scenario));
+    parts.push(verdict(item, "That is what I mean", "That is different"));
+  } else parts.push(verdict(item, "Agree", "Disagree"));
+  parts.push(...box(mine.verdict === "disagree" ? "What should happen instead?" : "Feedback (optional)",
+    mine.feedback ?? "", text => { given[item.id] = { ...given[item.id], feedback: text }; }));
+  if (item.gherkin) parts.push(el("details", {}, el("summary", { textContent: "Full scenario" }), el("pre", { textContent: item.gherkin })));
+  return parts;
+}
+
+function overview() {
+  const left = items.filter(i => !isDone(i)).length;
+  const words = { agree: "Agreed", disagree: "Change" };
+  const finish = el("button", { className: "go", disabled: left > 0, textContent: left ? `${left} left to answer` : "Done, send my answers" });
+  finish.onclick = async () => {
+    finish.disabled = true;
+    if (await save(true)) { finished = true; draw(); } else finish.disabled = false;
+  };
+  return [
+    el("h1", { textContent: "Your answers" }),
+    el("ul", {}, ...items.map((item, n) => el("li", {}, el("button", { onclick: () => go(n) },
+      el("span", { textContent: item.kind === "open" ? item.situation : item.scenario }),
+      el("span", { textContent: words[given[item.id]?.verdict] ?? "Open", className: given[item.id]?.verdict === "disagree" ? "bad" : "" }))))),
+    ...box("What can happen in real life that is not in this list? What must never happen?", answers.missing, text => { answers.missing = text; }),
+    el("div", { style: "margin-top:18px" }, finish),
+  ];
+}
+
+function draw() {
+  const view = document.getElementById("view");
+  if (finished) {
+    view.replaceChildren(el("div", { className: "card" }, el("h1", { textContent: "Saved. You can close this page." }),
+      el("p", { className: "hint", style: "margin:0", textContent: "Go back to your agent. It reads your answers now." })));
+    state(""); return;
+  }
+  const end = at >= items.length, count = items.filter(isDone).length;
+  view.replaceChildren(
+    el("div", { className: "top" }, el("span", { textContent: questions.title }), el("span", { textContent: end ? "Overview" : `${at + 1} of ${items.length}` })),
+    el("div", { className: "bar" }, el("i", { style: `width:${100 * count / items.length}%` })),
+    el("div", { className: "card" }, ...(end ? overview() : card(items[at]))),
+    el("nav", {}, el("button", { textContent: "Back", disabled: at === 0, onclick: () => go(at - 1) }),
+      end ? null : el("button", { textContent: isDone(items[at]) ? "Next" : "Skip for now", onclick: () => go(at + 1) })),
+  );
+}
+draw();
+</script>
+</body>
+</html>
